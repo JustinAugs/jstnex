@@ -36,23 +36,47 @@ const en = {
   },
 
   hero: {
-    eyebrow: "JSTNEX",
-    titleTop: "GLOBAL SUPPLY",
-    titleBottom: "NETWORK INTELLIGENCE",
-    slogan: "Mapping How The World Moves.",
-    description:
-      "Explore global trade, logistics, companies and supply networks.",
-    primaryCta: "Explore Global",
+    titleTop: "Read the",
+    titleBottom: "supply network",
+    description: "Start at the port and explore how goods move between countries, companies and transport networks.",
+    primaryCta: "Explore countries",
     secondaryCta: "Explore Supply Chain",
-    // Hero 主视觉下方的说明：明确它是示意图，不是真实贸易数据
-    illustrationCaption: "Global Network Illustration",
-    // 交互式地球的界面文案（TASK 06.12C）
+    harborCaption: "Port schematic: container ship, quay cranes and yard",
+    illustrationCaption: "Global network illustration · Nodes and links are schematic",
     globe: {
       label: "Interactive global network illustration",
       hint: "Select a country on the network.",
       viewDetail: "View country",
       close: "Close",
     },
+  },
+
+  atlas: {
+    countries: {
+      title: "Transshipment in Singapore",
+      description: "Cargo sometimes changes ships at a port. Explore Singapore’s profile to learn how a transshipment hub fits into regional cargo flows.",
+      profile: "Read the Singapore profile",
+      directory: "Browse the full country directory",
+      oneProfile: "{count} profile",
+      manyProfiles: "{count} profiles",
+      caption: "Transshipment schematic: vessels berth within the same terminal",
+    },
+    shipping: {
+      quay: {
+        title: "From ship to terminal",
+        description: "Quay cranes span the ship and quay, moving containers between the two.",
+        caption: "Ship-to-quay schematic: a crane spans the vessel and quay",
+      },
+      lift: {
+        title: "How the spreader grips",
+        description: "The crane spreader locks into the top corner fittings so the container can be lifted and moved.",
+        caption: "Lifting schematic: a spreader and the top of a container",
+      },
+      handoffs: "Cargo also moves through documentation, customs and inland transport handoffs.",
+      unit: "One standard 20-foot container equals 1 TEU.",
+      library: "Browse the supply chain library",
+    },
+    credit: "Original AI-assisted illustrations for JSTNEX. Port and equipment scenes are schematic.",
   },
 
   snapshot: {

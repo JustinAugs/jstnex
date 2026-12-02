@@ -1,31 +1,10 @@
 "use client";
 import "./atlas-home.css";
 
-/*
-  首页（Home）
+import { useEffect, useRef } from "react";
 
-  这一页只做一件事：把各个区块按顺序「组装」起来。
-  文字从哪来？分两类：
-    1. 界面文字（区块标题、按钮、标签）→ lib/i18n 的字典，用 dict.xxx 取
-    2. 内容数据（公司、工具、洞察）  → data/*.json（由 lib/data 加载成带类型的数据）
-       用 pick(字段, language) 取出当前语言的那一条
-
-  组件从哪来？按职责分层（TASK 02.7）：
-    @/components/home/*       首页专属区块（Hero）
-    @/components/cards/*      业务卡片（数据卡 / 网络卡 / 洞察卡 / 公司卡 / 工具卡）
-    @/components/ui/*         通用原语（Section / SectionHeader / Badge…）
-
-  每个区块套在 <Section> 里：自带统一宽度、左右留白和上下呼吸感。
-
-  为什么加 "use client"？
-  因为要调用 useLanguage() 读当前语言状态，这个必须在浏览器里跑。
-  注意：客户端组件依然会先在服务端渲染成 HTML，所以 SEO 不受影响。
-*/
-
-import NetworkIllustration from "@/components/home/NetworkIllustration";
-import PhotoCredits from "@/components/home/PhotoCredits";
+import { AtlasCountries, AtlasShipping } from "@/components/home/AtlasChapters";
 import Hero from "@/components/home/Hero";
-import { useEffect } from "react";
 import NetworkCard from "@/components/cards/NetworkCard";
 import InsightCard from "@/components/cards/InsightCard";
 import CompanyCard from "@/components/cards/CompanyCard";
@@ -51,20 +30,46 @@ const GRID = "grid gap-4";
 
 export default function Home() {
   const { language, dict } = useLanguage();
+  const home = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        entry.target.classList.add("atlas-arrived"); observer.unobserve(entry.target);
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("atlas-arrived");
+        observer.unobserve(entry.target);
       }
-    }, {threshold: 0.1});
-    document.querySelectorAll(".atlas-home section h2, .atlas-home section .grid > a, .atlas-home section .grid > div").forEach(el => observer.observe(el));
+    });
+    home.current?.querySelectorAll("h2, .atlas-spread figure, .atlas-shipping-scenes figure")
+      .forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);
+
   return (
-    <div className="atlas-home">
+    <div ref={home} className="atlas-home">
       {/* ---------- 2. Hero ---------- */}
       <Hero content={dict.hero} />
+
+      <AtlasCountries />
+      <AtlasShipping />
+
+      <div className="atlas-field">
+        <Section>
+          <SectionHeader title={dict.network.title} description={dict.network.description} />
+          <div className={`${GRID} md:grid-cols-3`}>
+            {NETWORK_MODULES.map((module) => (
+              <NetworkCard
+                key={module.href}
+                title={pick(module.title, language)}
+                description={pick(module.description, language)}
+                href={module.href}
+                exploreLabel={dict.network.explore}
+              />
+            ))}
+          </div>
+        </Section>
+      </div>
 
       {/* ---------- 3. Global Snapshot ---------- */}
       <Section>
@@ -82,28 +87,6 @@ export default function Home() {
             </div>
           ))}
         </div>
-      </Section>
-
-      {/* ---------- 4. Global Network ---------- */}
-      <Section>
-        <div className="atlas-network-layout"><NetworkIllustration caption={dict.hero.illustrationCaption} className="atlas-globe" /><div>
-        <SectionHeader
-          title={dict.network.title}
-          description={dict.network.description}
-        />
-
-        <div className={`${GRID} md:grid-cols-3`}>
-          {NETWORK_MODULES.map((module) => (
-            <NetworkCard
-              key={pick(module.title, language)}
-              title={pick(module.title, language)}
-              description={pick(module.description, language)}
-              href={module.href}
-              exploreLabel={dict.network.explore}
-            />
-          ))}
-        </div>
-        </div></div>
       </Section>
 
       {/* ---------- 5. Supply Chain Insights ---------- */}
@@ -132,7 +115,7 @@ export default function Home() {
       </Section>
 
       {/* ---------- 6. Companies ---------- */}
-      <Section>
+      <Section className="atlas-company-section">
         <SectionHeader
           title={dict.companies.title}
           description={dict.companies.description}
@@ -160,9 +143,9 @@ export default function Home() {
             />
           ))}
         </div>
+        <a href="/companies" className="atlas-text-link mt-4">{dict.review.allCompanies}</a>
       </Section>
 
-      <div className="container-page pb-8"><a href="/companies" className="text-small font-medium text-deep underline underline-offset-4">{dict.review.allCompanies}</a></div>
       {/* ---------- 7. Tools ---------- */}
       <Section>
         <SectionHeader
@@ -186,7 +169,7 @@ export default function Home() {
         {/* 诚实标注：不要把简单公式包装成企业级预测系统 */}
         <p className="mt-6 text-small text-mist">{dict.tools.disclaimer}</p>
       </Section>
-    <PhotoCredits />
+      <p className="container-page atlas-illustration-credit">{dict.atlas.credit}</p>
     </div>
   );
 }

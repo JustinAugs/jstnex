@@ -1,7 +1,7 @@
 "use client";
 
 /*
-  NetworkIllustration —— 首页 Hero 右侧的「全球供应网络」主视觉（TASK 06.9）
+  NetworkIllustration —— Global 网络探索区的互动地球（原 TASK 06.9 首页主视觉）
 
   TASK 06.12C 升级为「轻量级交互式网络地球」：
     五个国家节点（CN/US/JP/DE/SG）可以 hover / 键盘聚焦 / 点击选中，
@@ -391,7 +391,7 @@ export default function NetworkIllustration({
                 cx={node.x}
                 cy={node.y}
                 r={active ? INTERACTIVE_R + 1.5 : INTERACTIVE_R}
-                className={`fill-deep transition-all duration-200 motion-safe:transition-all ${
+                className={`fill-deep motion-safe:transition-opacity motion-safe:duration-200 ${
                   active ? "opacity-100" : "opacity-90"
                 }`}
                 stroke="white"

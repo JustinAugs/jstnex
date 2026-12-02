@@ -35,20 +35,47 @@ const zh: Dictionary = {
   },
 
   hero: {
-    eyebrow: "JSTNEX",
-    titleTop: "全球供应网络",
-    titleBottom: "智能情报平台",
-    slogan: "探索世界如何流动",
-    description: "探索全球贸易、物流、企业与供应网络。",
-    primaryCta: "探索全球",
+    titleTop: "看懂全球",
+    titleBottom: "供应链",
+    description: "从港口出发，了解货物怎样在国家、企业与运输网络之间流动。",
+    primaryCta: "探索国家",
     secondaryCta: "探索供应链",
-    illustrationCaption: "全球供应网络示意图",
+    harborCaption: "港区示意：集装箱船、岸桥与堆场",
+    illustrationCaption: "全球供应网络示意图 · 节点及连线均为示意",
     globe: {
       label: "交互式全球供应网络示意图",
       hint: "在网络中选择一个国家。",
       viewDetail: "查看国家详情",
       close: "关闭",
     },
+  },
+
+  atlas: {
+    countries: {
+      title: "从新加坡看转运",
+      description: "货物有时需要在港口换船。打开新加坡资料，了解转运枢纽在区域货物流动中的角色。",
+      profile: "阅读新加坡资料",
+      directory: "查看完整国家目录",
+      oneProfile: "{count} 个资料",
+      manyProfiles: "{count} 个资料",
+      caption: "转运场景示意：不同船舶在同一港区靠泊",
+    },
+    shipping: {
+      quay: {
+        title: "船舶与码头交接",
+        description: "岸桥跨越船舶与码头，完成船岸之间的集装箱装卸。",
+        caption: "船岸交接示意：岸桥跨过船舶与码头",
+      },
+      lift: {
+        title: "吊具怎样抓住箱体",
+        description: "起重机吊具锁住集装箱顶部的角件，使箱体能够被提起和转移。",
+        caption: "吊装示意：吊具与集装箱顶部",
+      },
+      handoffs: "运输过程中，还会遇到单证、清关和后续运力的交接。",
+      unit: "一个 20 英尺标准箱等于 1 TEU。",
+      library: "浏览供应链知识库",
+    },
+    credit: "JSTNEX 原创 AI 辅助插画。港口与设备为概念示意。",
   },
 
   snapshot: {

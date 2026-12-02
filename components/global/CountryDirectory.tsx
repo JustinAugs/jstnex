@@ -19,6 +19,7 @@
   这是 Next.js 最常见的写法：外壳留在服务端，交互拆到客户端。
 */
 
+import NetworkIllustration from "@/components/global/NetworkIllustration";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
@@ -248,10 +249,15 @@ export default function CountryDirectory() {
       </div>
     </Section>
     <Section id="network-exploration" className="scroll-mt-24">
-      <SectionHeader title={dict.global.exploration.networkTitle} description={dict.global.exploration.networkNote} />
-      <div className="flex flex-wrap gap-4">
-        <Link href="/companies" className={buttonStyles({variant:"secondary"})}>{dict.global.exploration.companies}</Link>
-        <Link href="/supply-chain" className={buttonStyles({variant:"secondary"})}>{dict.global.exploration.concepts}</Link>
+      <div className="grid gap-8 md:grid-cols-2">
+        <div>
+          <SectionHeader title={dict.global.exploration.networkTitle} description={dict.global.exploration.networkNote} />
+          <div className="flex flex-wrap gap-4">
+            <Link href="/companies" className={buttonStyles({ variant: "secondary" })}>{dict.global.exploration.companies}</Link>
+            <Link href="/supply-chain" className={buttonStyles({ variant: "secondary" })}>{dict.global.exploration.concepts}</Link>
+          </div>
+        </div>
+        <NetworkIllustration caption={dict.hero.illustrationCaption} className="w-full max-w-sm mx-auto" />
       </div>
     </Section>
     </>

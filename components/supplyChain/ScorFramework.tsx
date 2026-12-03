@@ -47,10 +47,7 @@ export default function ScorFramework() {
   return (
     <div id="scor-processes" className="scroll-mt-24">
       {/* ---------- SCOR 小标题 ---------- */}
-      <div className="border-t border-line pt-6">
-        <p className="font-medium uppercase tracking-label text-caption text-mist">
-          {dict.supplyChain.scor.eyebrow}
-        </p>
+      <div className="interior-scor-heading">
         <h2 className="mt-2 text-h3 text-ink">{dict.supplyChain.scor.title}</h2>
         <p className="mt-2 max-w-2xl text-small text-mist">
           {dict.supplyChain.scor.description}
@@ -64,9 +61,9 @@ export default function ScorFramework() {
           <a className="text-deep underline underline-offset-4" href="https://www.ascm.org/corporate-solutions/standards-tools/scor-ds/open-access-guidance/">{dict.supplyChain.scor.guidance}</a>
         </p>
       </aside>
-      <ol className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="interior-process-list mt-6 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SCOR_PROCESSES.map((process, index) => (
-          <li key={process.id} className="border-b border-line py-4">
+          <li key={process.id} className="interior-process">
             <details className="atlas-disclosure">
               <summary className="cursor-pointer text-small font-medium text-ink">
                 <span className="mr-3 text-mist">{index + 1}.</span>

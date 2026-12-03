@@ -213,14 +213,14 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
       </p>
 
       {/* 公式直接摆在最上面：透明，不做黑盒 */}
-      <div className="mt-5 border-t border-line pt-4">
+      <div className="calculator-formula mt-5">
         <p className="text-caption text-mist">{dict.tools.formulaLabel}</p>
-        <p className="mt-1 break-words font-mono text-small text-deep">
+        <p className="mt-1 break-words text-small text-deep">
           {formula.expression}
         </p>
       </div>
 
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
+      <div className="calculator-layout mt-6 grid items-start gap-6">
       <form onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
           {formula.variables.map((variable) => {
@@ -346,7 +346,7 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
 
       {/* ---------- 结果 ---------- */}
       <div
-        className="calculator-result border-t border-line bg-surface p-5 lg:border-t-0 lg:border-l lg:p-6"
+        className="calculator-result p-5 sm:p-6"
         aria-live="polite"
       >
         {result === null ? (
@@ -357,7 +357,7 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
               {dict.tools.exactValue}
               <span key={feedbackCount} aria-hidden="true" className={feedbackCount ? "result-flash" : ""} />
             </p>
-            <p className="mt-1 break-words text-h2 text-ink tabular-nums">
+            <p className="calculator-value mt-1 text-h2 text-ink tabular-nums">
               {formatNumber(result.value, language)}
               <span className="ml-2 text-small text-mist">
                 {formula.resultUnit}

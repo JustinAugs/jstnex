@@ -11,7 +11,7 @@ export default function CountryMetrics({ code, snapshot }: { code: string; snaps
   const rows = snapshot.observations.filter(r => r.recordId === code).sort((a,b) => b.period.localeCompare(a.period));
   const indicator = snapshot.indicators.find(i => i.id === rows[0]?.indicatorId);
   const source = snapshot.sources.find(s => s.id === rows[0]?.sourceId);
-  return <section data-ui aria-labelledby="country-metrics-heading" className="mt-12 max-w-4xl wrap-anywhere bg-surface p-5 sm:p-8">
+  return <section data-ui aria-labelledby="country-metrics-heading" className="interior-metrics mt-10 wrap-anywhere bg-surface p-5 sm:p-8">
     <h2 id="country-metrics-heading" className="text-h3 text-ink">{t.title}</h2>
     {!rows.length || !indicator || !source ? <p className="mt-4 text-body text-mist">{t.uncovered}</p> : <>
       <p className="mt-3 text-body font-medium text-ink">{pick(indicator.name, language)}</p>

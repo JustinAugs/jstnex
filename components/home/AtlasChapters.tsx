@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AtlasIllustration from "./AtlasIllustration";
+import AtlasIllustration from "@/components/editorial/AtlasIllustration";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { CONCEPTS, COUNTRIES, REGIONS, regionKey } from "@/lib/data";
 import { pick } from "@/lib/i18n";

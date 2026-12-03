@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
-import AtlasIllustration from "./AtlasIllustration";
+import AtlasIllustration from "@/components/editorial/AtlasIllustration";
 
 export default function Hero({ content }: { content: Dictionary["hero"] }) {
   return (

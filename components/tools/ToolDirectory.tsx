@@ -37,7 +37,7 @@ export default function ToolDirectory() {
   }
 
   return (
-    <Section className="atlas-workspace">
+    <Section className="interior-atlas interior-tools atlas-workspace">
       <SectionHeader
         title={dict.tools.title}
         description={dict.tools.description}

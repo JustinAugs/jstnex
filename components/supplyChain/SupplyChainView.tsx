@@ -12,36 +12,21 @@
   这个「服务端外壳 + 客户端组合层」的写法，TASK 05 / 06 的页面会原样复用。
 */
 
+import AtlasIllustration from "@/components/editorial/AtlasIllustration";
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ScorFramework from "./ScorFramework";
 import ConceptLibrary from "./ConceptLibrary";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
-/*
-  TASK 06.10：页头不再单独占一个 Section。
-
-  原来的结构是这样的：
-    <Section>页头</Section>       ← 391px 高，内容只有 159px，中间空了一大截
-    <ScorFramework />             ← 又一个 Section（又一个 96px 上下留白）
-    <ConceptLibrary />
-
-  两段各带 96px 的上下留白，中间就凭空多出近 200px 的空白带，
-  用户点进来要滚一下才看得到「七个流程」。
-
-  现在把页头和 SCOR 放进同一个 Section —— 和 Global 的 CountryDirectory、
-  Companies 的 CompanyDirectory 完全一致（那两个页面本来就是这么做的）。
-  这样页面顶部是连续的一块，进入页面立刻看到流程。
-*/
 export default function SupplyChainView() {
   const { dict } = useLanguage();
 
   return (
-    <>
-      {/* 1 + 2. 页头 + SCOR 七个流程（同一区块） */}
-      <Section className="atlas-workspace">
+    <div className="interior-atlas interior-knowledge">
+      <Section className="atlas-workspace interior-knowledge-intro">
+        <div>
         <SectionHeader
-          eyebrow={dict.supplyChain.eyebrow}
           title={dict.supplyChain.title}
           description={dict.supplyChain.description}
           // 页面唯一主标题用 h1（G-01）；视觉仍是 text-h2，只改语义
@@ -54,11 +39,26 @@ export default function SupplyChainView() {
           <a href="#scor-processes" className="underline underline-offset-4">{dict.review.scor}</a>
           <a href="/tools" className="underline underline-offset-4">{dict.review.learn}</a>
         </nav>
+        </div>
+        <AtlasIllustration scene="quay" caption={dict.atlas.shipping.quay.caption} sizes="(max-width: 720px) 90vw, 440px" />
       </Section>
 
-      {/* 3. 概念库（含主题筛选） */}
       <ConceptLibrary />
-      <Section><ScorFramework /></Section>
-    </>
+      <div className="interior-field">
+        <Section className="interior-knowledge-spread">
+          <div>
+            <h2>{dict.atlas.shipping.lift.title}</h2>
+            <p>{dict.atlas.shipping.lift.description}</p>
+            <p>{dict.atlas.shipping.handoffs}</p>
+            <p>{dict.atlas.shipping.unit}</p>
+          </div>
+          <AtlasIllustration scene="lift" caption={dict.atlas.shipping.lift.caption} sizes="(max-width: 720px) 90vw, 425px" />
+        </Section>
+      </div>
+      <Section className="interior-scor">
+        <ScorFramework />
+        <p className="interior-art-credit mt-8">{dict.atlas.credit}</p>
+      </Section>
+    </div>
   );
 }

@@ -127,7 +127,7 @@ export default function CompanyDirectory() {
   });
 
   return (
-    <Section className="atlas-workspace">
+    <Section className="interior-atlas interior-companies atlas-workspace">
       {/*
         页头放在同一个 Section 里 —— 和 Global 页的 CountryDirectory 一致。
         最初版本页头是单独一个 Section，结果两段之间空出一大截，
@@ -140,7 +140,7 @@ export default function CompanyDirectory() {
         headingLevel="h1"
       />
 
-      <div className="mt-6">
+      <div className="interior-company-search mt-6">
         <CompanyFilters
         search={search}
         onSearchChange={setSearch}
@@ -182,7 +182,7 @@ export default function CompanyDirectory() {
           description={dict.companies.empty.description}
         />
       ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="interior-company-list mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((company) => (
             <CompanyCard
               detailsLabel={dict.review.details}

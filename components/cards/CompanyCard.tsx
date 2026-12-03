@@ -66,13 +66,13 @@ export default function CompanyCard({
 }: CompanyCardProps) {
   const content = (
     <>
-      {/* 第一行：行业 + 供应链角色。角色用 accent（深蓝）—— 品牌规范里深蓝可用于数据高亮 */}
-      <div className="flex flex-wrap items-center gap-2">
+      {!href && <h3 className="text-h3 text-ink">{name}</h3>}
+      <div className={href ? "flex flex-wrap items-center gap-2" : "mt-2 flex flex-wrap items-center gap-2"}>
         <Badge>{industry}</Badge>
         <Badge tone="accent">{role}</Badge>
       </div>
 
-      <h3 className="mt-4 text-h3 text-ink">{name}</h3>
+      {href && <h3 className="mt-4 text-h3 text-ink">{name}</h3>}
 
       <p className="mt-4 text-small text-mist">{summary}</p>
 

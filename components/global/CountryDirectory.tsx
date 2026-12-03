@@ -19,6 +19,7 @@
   这是 Next.js 最常见的写法：外壳留在服务端，交互拆到客户端。
 */
 
+import AtlasIllustration from "@/components/editorial/AtlasIllustration";
 import NetworkIllustration from "@/components/global/NetworkIllustration";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import Link from "next/link";
@@ -170,8 +171,8 @@ export default function CountryDirectory() {
   const regionFilters: (typeof ALL | Region)[] = [ALL, ...REGIONS];
 
   return (
-    <>
-    <Section id="country-directory" className="atlas-workspace scroll-mt-24">
+    <div className="interior-atlas">
+    <Section id="country-directory" className="atlas-workspace interior-directory scroll-mt-24">
       <SectionHeader
         title={dict.global.title}
         description={dict.global.description}
@@ -203,7 +204,7 @@ export default function CountryDirectory() {
         // 现在的数据一定筛得出来，这里是为将来数据变动态准备的保险
         <EmptyState className="mt-6" />
       ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+        <div className="interior-country-grid mt-6 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3"
           onClickCapture={(event) => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
@@ -237,19 +238,26 @@ export default function CountryDirectory() {
         {dict.global.note}
       </p>
     </Section>
+    <div className="interior-field">
     <Section id="port-directory" className="scroll-mt-24">
       <SectionHeader title={dict.global.exploration.portsTitle} description={dict.global.exploration.portsNote} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="interior-port-layout">
+        <div className="grid gap-x-6 sm:grid-cols-2">
         {COUNTRIES.map((country) => (
           <details key={country.code} className="atlas-disclosure border-b border-line py-4">
             <summary className="cursor-pointer text-small font-medium text-ink">{pick(country.name, language)} <span className="text-mist">({country.ports.length})</span></summary>
             <ul className="mt-3 flex flex-col gap-2 text-small text-mist">{country.ports.map((port) => <li key={port}>{port}</li>)}</ul>
           </details>
         ))}
+        </div>
+        <AtlasIllustration scene="harbor" caption={dict.hero.harborCaption} sizes="(max-width: 850px) 90vw, 395px" />
       </div>
+      <p className="interior-art-credit mt-5">{dict.atlas.credit}</p>
     </Section>
+    </div>
+    <div className="interior-network-field">
     <Section id="network-exploration" className="scroll-mt-24">
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="interior-network-layout">
         <div>
           <SectionHeader title={dict.global.exploration.networkTitle} description={dict.global.exploration.networkNote} />
           <div className="flex flex-wrap gap-4">
@@ -257,9 +265,10 @@ export default function CountryDirectory() {
             <Link href="/supply-chain" className={buttonStyles({ variant: "secondary" })}>{dict.global.exploration.concepts}</Link>
           </div>
         </div>
-        <NetworkIllustration caption={dict.hero.illustrationCaption} className="w-full max-w-sm mx-auto" />
+        <NetworkIllustration caption={dict.hero.illustrationCaption} className="interior-globe" />
       </div>
     </Section>
-    </>
+    </div>
+    </div>
   );
 }

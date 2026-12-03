@@ -358,7 +358,7 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
               <span key={feedbackCount} aria-hidden="true" className={feedbackCount ? "result-flash" : ""} />
             </p>
             <p className="calculator-value mt-1 text-h2 text-ink tabular-nums">
-              {formatNumber(result.value, language)}
+              {formatNumber(result.value, language)}{" "}
               <span className="ml-2 text-small text-mist">
                 {formula.resultUnit}
               </span>
@@ -370,7 +370,7 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
                   {dict.tools.integerReference}
                 </p>
                 <p className="mt-1 text-h3 text-ink">
-                  {formatInteger(result.integerReference, language)}
+                  {formatInteger(result.integerReference, language)}{" "}
                   <span className="ml-2 text-small text-mist">
                     {formula.resultUnit}
                   </span>

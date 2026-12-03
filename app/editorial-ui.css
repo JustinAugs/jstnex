@@ -7,9 +7,19 @@
 }
 
 :root {
-  --editorial-paper: #edf0f2;
-  --editorial-active: #dce7f2;
+  --atlas-paper: #f6f5f3;
+  --atlas-field: #edeae5;
+  --atlas-card: #fefdfb;
+  --atlas-line: #ddd9d2;
+  --atlas-ink: #252a2a;
+  --atlas-muted: #534d46;
+  --atlas-dark: #253940;
+  --atlas-dark-muted: #e0dacf;
+  --editorial-paper: var(--atlas-field);
+  --editorial-active: #e3ded7;
   --editorial-ease: cubic-bezier(.22, 1, .36, 1);
+  --editorial-control-radius: .5rem;
+  --editorial-surface-radius: .875rem;
 }
 
 html:lang(en) :is(.atlas-home h1, .atlas-home h2, .atlas-workspace h1) {
@@ -160,23 +170,35 @@ html:lang(zh) :is(.atlas-home h1, .atlas-home h2, .atlas-workspace h1) {
   }
 }
 
-/* The home atlas palette extends to inner-page surfaces. */
-.interior-atlas {
-  --interior-paper: #f6f4ee;
-  --interior-field: #e6ece7;
-  --interior-ink: #13222a;
-  --interior-quiet: #43585f;
-  --interior-dark: #142d37;
-  --editorial-paper: #e6ece7;
-  --editorial-active: #d4e3df;
-}
-
-body:has(.interior-atlas) {
-  background: #f6f4ee;
+/* Shared atlas palette and shape. */
+body:has(:is(.atlas-home, .interior-atlas)) {
+  background: var(--atlas-paper);
 }
 
 body:has(.interior-atlas) > :is(header, footer) {
-  background: #f6f4ee;
+  background: var(--atlas-paper);
+}
+
+.atlas-illustration img,
+.country-masthead,
+.interior-metrics,
+.interior-globe,
+.interior-process,
+.calculator-panel,
+.calculator-result {
+  border-radius: var(--editorial-surface-radius);
+}
+
+.atlas-primary,
+.atlas-chapters a,
+.segmented-control button,
+.atlas-filter-panel,
+.calculator-formula {
+  border-radius: var(--editorial-control-radius);
+}
+
+.segmented-control {
+  border-radius: var(--editorial-surface-radius);
 }
 
 .interior-atlas :is(h1, h2) {
@@ -184,7 +206,7 @@ body:has(.interior-atlas) > :is(header, footer) {
 }
 
 .interior-atlas :is(h1, h2, h3) {
-  color: var(--interior-ink);
+  color: var(--atlas-ink);
 }
 
 html:lang(en) .interior-atlas h2 {
@@ -193,7 +215,7 @@ html:lang(en) .interior-atlas h2 {
 }
 
 .interior-atlas .text-mist {
-  color: var(--interior-quiet);
+  color: var(--atlas-muted);
 }
 
 .interior-atlas.section-spacing,
@@ -210,32 +232,32 @@ html:lang(en) .interior-atlas h2 {
   display: block;
   width: 100%;
   height: auto;
-  background: var(--interior-field);
+  background: var(--atlas-field);
 }
 
 .interior-atlas .atlas-illustration figcaption {
   margin-top: .6rem;
-  color: var(--interior-quiet);
+  color: var(--atlas-muted);
   font-size: .875rem;
   line-height: 1.5;
 }
 
 .interior-field {
-  background: var(--interior-field);
+  background: var(--atlas-field);
 }
 
 .interior-country-grid > a,
 .interior-company-list > div,
 .interior-knowledge #concept-library .grid > div {
-  background: #fffefa;
-  border-color: #d5ded8;
+  background: var(--atlas-card);
+  border-color: var(--atlas-line);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .interior-country-grid > a:hover,
 .interior-company-list > div:focus-within {
-  border-color: #688386;
+  border-color: #91867b;
 }
 
 .interior-port-layout,
@@ -252,16 +274,7 @@ html:lang(en) .interior-atlas h2 {
 }
 
 .interior-network-field {
-  background: var(--interior-dark);
-  color: var(--interior-paper);
-}
-
-.interior-network-field .interior-network-layout > div :is(h2, .text-mist) {
-  color: var(--interior-paper);
-}
-
-.interior-network-field a:focus-visible {
-  outline-color: currentColor;
+  background: #e7e3dd;
 }
 
 .interior-globe {
@@ -269,8 +282,8 @@ html:lang(en) .interior-atlas h2 {
   max-width: 26rem;
   padding: clamp(.75rem, 2.6vw, 1.75rem);
   margin-inline: auto;
-  background: var(--interior-paper);
-  color: var(--interior-ink);
+  background: var(--atlas-card);
+  color: var(--atlas-ink);
 }
 
 .interior-globe [role="button"]:focus-visible {
@@ -295,12 +308,12 @@ html:lang(en) .interior-atlas h2 {
 }
 
 .interior-metrics {
-  background: var(--interior-field);
+  background: var(--atlas-field);
   max-width: 57rem;
 }
 
 .interior-metrics tbody tr {
-  border-top: 1px solid #c8d6ce;
+  border-top: 1px solid var(--atlas-line);
 }
 
 .interior-knowledge-intro nav a {
@@ -317,7 +330,7 @@ html:lang(en) .interior-atlas h2 {
 .interior-process {
   min-width: 0;
   padding: .25rem .9rem .5rem;
-  background: #fffefa;
+  background: var(--atlas-card);
 }
 
 .interior-process summary {
@@ -346,18 +359,18 @@ html:lang(en) .interior-atlas h2 {
 }
 
 .interior-tools .calculator-panel {
-  background: #fffefa;
-  border-color: #d5ded8;
+  background: var(--atlas-card);
+  border-color: var(--atlas-line);
   padding: clamp(1rem, 3vw, 2.25rem);
 }
 
 .calculator-formula {
   padding: .8rem 1rem;
-  background: var(--interior-paper);
+  background: var(--atlas-paper);
 }
 
 .interior-tools .calculator-result {
-  background: var(--interior-field);
+  background: var(--atlas-field);
   min-block-size: 7.5rem;
   overflow-wrap: anywhere;
 }
@@ -411,7 +424,7 @@ html:lang(en) .interior-atlas h2 {
 }
 
 .interior-art-credit {
-  color: var(--interior-quiet);
+  color: var(--atlas-muted);
   font-size: .875rem;
 }
 
@@ -419,16 +432,6 @@ html:lang(en) .interior-atlas h2 {
   .interior-knowledge-spread {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-}
-
-.interior-network-field .interior-network-layout > div a {
-  color: var(--interior-dark);
-  background: var(--interior-paper);
-  border-color: var(--interior-paper);
-}
-
-.interior-network-field .interior-network-layout > div a:hover {
-  background: var(--interior-field);
 }
 
 .interior-atlas .tracking-label,

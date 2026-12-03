@@ -20,13 +20,13 @@
 
   角色名            令牌              色值        用在哪
   Background        （默认白）        #FFFFFF     页面底色
-  Primary text      --color-ink       #0a0a0a     主标题、正文
+  Primary text      --color-ink       #252a2a     主标题、正文
   Secondary surface --color-ink-soft  #1c1c1c     深色区块背景
-  Secondary text    --color-mist      #6b6b6b     说明文字
-  Border            --color-line      #e5e5e5     分割线、边框
-  Subtle surface    --color-surface   #fafafa     卡片悬停底色
-  Accent            --color-deep      #0a2f5c     深蓝（克制使用）
-  Accent hover      --color-deep-hover #0c3a73    深蓝悬停
+  Secondary text    --color-mist      #625a51     说明文字
+  Border            --color-line      #ddd9d2     分割线、边框
+  Subtle surface    --color-surface   #f1efec     卡片悬停底色
+  Accent            --color-deep      #294754     深蓝（克制使用）
+  Accent hover      --color-deep-hover #385964    深蓝悬停
 
   ------------------------------------------------------------
   2. 字号（Typography）
@@ -44,13 +44,13 @@
 
 @theme {
   /* ---------- 1. Color ---------- */
-  --color-ink: #0a0a0a; /* 近黑：主标题、正文 */
+  --color-ink: #252a2a; /* 近黑：主标题、正文 */
   --color-ink-soft: #1c1c1c; /* 深灰：次级区块背景 */
-  --color-mist: #6b6b6b; /* 中灰：说明文字 */
-  --color-line: #e5e5e5; /* 浅灰：分割线、边框 */
-  --color-surface: #fafafa; /* 极浅灰：卡片/区块底色 */
-  --color-deep: #0a2f5c; /* 深蓝：链接/按钮/数据高亮/交互态 */
-  --color-deep-hover: #0c3a73;
+  --color-mist: #625a51; /* 中灰：说明文字 */
+  --color-line: #ddd9d2; /* 浅灰：分割线、边框 */
+  --color-surface: #f1efec; /* 极浅灰：卡片/区块底色 */
+  --color-deep: #294754; /* 深蓝：链接/按钮/数据高亮/交互态 */
+  --color-deep-hover: #385964;
 
   /* ---------- 3. Layout ---------- */
   --container-page: 72rem; /* 1152px，全站统一内容宽度 */

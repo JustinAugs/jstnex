@@ -408,7 +408,7 @@ export default function NetworkIllustration({
         className={activeCountry ? "mt-4" : "mt-2"}
       >
         {activeCountry ? (
-          <div className="rounded-sm border border-line bg-white p-4">
+          <div className="rounded-lg border border-line bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">

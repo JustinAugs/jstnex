@@ -1,11 +1,5 @@
 /* Illustrated home. The directories and calculators keep their own page styles. */
 :root {
-  --atlas-paper: #f6f4ee;
-  --atlas-field: #e6ece7;
-  --atlas-ink: #13222a;
-  --atlas-muted: #4c5e64;
-  --atlas-dark: #142d37;
-  --atlas-dark-muted: #becbd0;
   --atlas-pad: clamp(1.25rem, 4.5vw, 4.25rem);
   --atlas-space: clamp(3rem, 6.5vw, 6.5rem);
   --atlas-frame: 95rem;
@@ -289,7 +283,7 @@ body:has(.atlas-home) > header .tracking-label {
 
 @media (hover: hover) and (pointer: fine) {
   .atlas-primary:hover {
-    background: #234752;
+    background: var(--color-deep-hover);
   }
 }
 

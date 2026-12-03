@@ -33,7 +33,7 @@ type ButtonSize = "sm" | "md";
   outline-offset-2 让环落在按钮外侧，不会被按钮自身的边框盖住。
 */
 const BASE =
-  "inline-flex items-center justify-center font-medium uppercase tracking-label transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "inline-flex items-center justify-center rounded-lg font-medium uppercase tracking-label transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-deep text-white hover:bg-deep-hover",

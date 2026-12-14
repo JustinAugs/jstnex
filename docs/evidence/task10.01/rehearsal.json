@@ -1,0 +1,174 @@
+{
+  "task": "10.01",
+  "date": "2026-12-14",
+  "commit": "95670c31c72be44da12e8a3c830ec1e0cfa7a1fc",
+  "scope": "offline Git archive",
+  "batch": "wdi-21326e69a327f78649fb6d20db94d679b303f41eca88bf5372968aa89e625653",
+  "observationCount": 6,
+  "license": "CC-BY-4.0",
+  "observationsSha256": "2a15ee1210252ba2c8d5b4a5ace42d7ff289adbdb0e91df8d149ca4e2298ceab",
+  "publishedSha256": "df1464133daeb823b530977116ee0e089374c161f4575b116690cbd1ee9b9ece",
+  "dates": {
+    "retrievedAt": "2026-11-24T13:43:25.156323Z",
+    "checkedAt": "2026-11-24",
+    "upstreamDatasetUpdatedAt": "2026-11-11"
+  },
+  "archivedAcceptance": {
+    "decision": "approved for rehearsal",
+    "exactArtifacts": true,
+    "additions": 6
+  },
+  "syntheticRevision": {
+    "decision": "reject",
+    "candidateObservationsSha256": "a9dfea0132b7b022f985600b9ab9a91fd488f6468cdda329733606865ffc7482",
+    "withoutAcceptanceExit": 1,
+    "revisionCount": 1,
+    "baselineUnchanged": true
+  },
+  "recovery": {
+    "hardExit": 77,
+    "lockOwnerIdentified": true,
+    "journalRestoredExactPair": true,
+    "explicitRollbackRows": 0,
+    "finalRows": 6,
+    "pendingLockOrJournal": false
+  },
+  "timing": {
+    "machineSubprocessSeconds": 2.6475,
+    "operatorReviewWindowSeconds": 111.1886,
+    "operator": "Codex acting as rehearsal operator",
+    "humanLaborMeasured": false,
+    "subprocesses": [
+      {
+        "step": "archive tracked commit",
+        "seconds": 0.0599,
+        "exitCode": 0
+      },
+      {
+        "step": "extract clean isolated copy",
+        "seconds": 0.0203,
+        "exitCode": 0
+      },
+      {
+        "step": "verify current snapshot",
+        "seconds": 0.2638,
+        "exitCode": 0
+      },
+      {
+        "step": "verify raw response hashes",
+        "seconds": 0.0527,
+        "exitCode": 0
+      },
+      {
+        "step": "restore historical empty checkpoint",
+        "seconds": 0.2855,
+        "exitCode": 0
+      },
+      {
+        "step": "verify historical checkpoint",
+        "seconds": 0.0974,
+        "exitCode": 0
+      },
+      {
+        "step": "prepare six archived observations",
+        "seconds": 0.1056,
+        "exitCode": 0
+      },
+      {
+        "step": "publish approved archived candidate",
+        "seconds": 0.2509,
+        "exitCode": 0
+      },
+      {
+        "step": "verify approved published artifacts",
+        "seconds": 0.1047,
+        "exitCode": 0
+      },
+      {
+        "step": "prepare synthetic revision",
+        "seconds": 0.1047,
+        "exitCode": 0
+      },
+      {
+        "step": "reject revision lacking explicit acceptance",
+        "seconds": 0.0507,
+        "exitCode": 1
+      },
+      {
+        "step": "interrupt rollback after observations write",
+        "seconds": 0.1833,
+        "exitCode": 77
+      },
+      {
+        "step": "refuse verification while stale lock exists",
+        "seconds": 0.0536,
+        "exitCode": 1
+      },
+      {
+        "step": "refuse verification while journal exists",
+        "seconds": 0.082,
+        "exitCode": 1
+      },
+      {
+        "step": "recover prior observations and manifest",
+        "seconds": 0.1044,
+        "exitCode": 0
+      },
+      {
+        "step": "verify recovered snapshot",
+        "seconds": 0.0996,
+        "exitCode": 0
+      },
+      {
+        "step": "perform explicit exercise rollback to empty",
+        "seconds": 0.1913,
+        "exitCode": 0
+      },
+      {
+        "step": "verify empty rollback target",
+        "seconds": 0.0966,
+        "exitCode": 0
+      },
+      {
+        "step": "restore exact approved snapshot",
+        "seconds": 0.1896,
+        "exitCode": 0
+      },
+      {
+        "step": "verify final published state",
+        "seconds": 0.0964,
+        "exitCode": 0
+      },
+      {
+        "step": "validate complete data contracts",
+        "seconds": 0.1545,
+        "exitCode": 0
+      }
+    ],
+    "checkpoints": [
+      {
+        "decision": "approve exact archived candidate in rehearsal",
+        "seconds": 79.1277,
+        "input": "approve"
+      },
+      {
+        "decision": "reject unsupported synthetic revision",
+        "seconds": 18.553,
+        "input": "reject"
+      },
+      {
+        "decision": "recover interrupted local write",
+        "seconds": 13.5079,
+        "input": "recover"
+      }
+    ]
+  },
+  "restoreTargetGap": {
+    "scenario": "Restore points to a missing canonical snapshot",
+    "restoreExit": 0,
+    "postRestoreVerifyExit": 1,
+    "pointerWasChanged": true,
+    "rebuildThenVerifyExit": 0,
+    "productionTouched": false
+  }
+}

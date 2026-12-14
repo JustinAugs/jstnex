@@ -6,6 +6,9 @@ import ssl
 import tempfile
 import unittest
 import urllib.error
+from unittest.mock import patch
+from contextlib import redirect_stdout
+from io import StringIO
 
 spec = importlib.util.spec_from_file_location('acquire_wdi', Path(__file__).with_name('acquire-wdi.py'))
 a = importlib.util.module_from_spec(spec)
@@ -91,6 +94,34 @@ class Tests(unittest.TestCase):
             self.assertEqual(before,(batch/'manifest.json').read_bytes())
             self.assertFalse(list(Path(d).glob('.candidate-*')))
             self.assertIn('failed',[json.loads(p.read_text())['status']for p in Path(d).glob('run-*.json')])
+    def test_untrusted_error_text_not_in_run_receipt_or_cli(self):
+        marker = 'SYNTHETIC_PRIVATE_VALUE'
+        with tempfile.TemporaryDirectory() as d:
+            def broken(path, raw):
+                raise OSError(f'internal path contains {marker}')
+            with self.assertRaises(OSError):
+                a.acquire(d, responder(), write_file=broken)
+            receipt = next(Path(d).glob('run-*.json')).read_text()
+            self.assertNotIn(marker, receipt)
+            self.assertEqual(json.loads(receipt)['status'], 'failed')
+
+        output = StringIO()
+        with patch('sys.argv', ['acquire-wdi.py']), patch.object(a, 'Transport', side_effect=OSError(marker)), redirect_stdout(output):
+            self.assertEqual(a.main(), 1)
+        self.assertNotIn(marker, output.getvalue())
+        self.assertEqual(json.loads(output.getvalue())['status'], 'failed')
+
+    def test_receipt_keeps_only_canonical_public_response_metadata(self):
+        url = a.url_for('source')
+        def substitute(final, content_type):
+            return lambda _: (200, {'Content-Type': content_type}, final, b'[]')
+        _, receipt = a.fetch(url, substitute(url, 'application/json; charset=utf-8; opaque=SYNTHETIC_PRIVATE_VALUE'))
+        self.assertEqual(receipt['contentType'], 'application/json')
+        for final, content_type in [(a.url_for('indicator'), 'application/json'), (url, 'text/application/json')]:
+            with self.subTest(final=final, content_type=content_type):
+                with self.assertRaises(a.AcquisitionError):
+                    a.fetch(url, substitute(final, content_type))
+
     def test_damaged_existing_batch_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             first=a.acquire(d,responder());(Path(d)/first['batchId']/'data-1.json').write_text('corrupt')

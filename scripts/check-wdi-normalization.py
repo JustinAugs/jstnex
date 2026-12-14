@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 spec=importlib.util.spec_from_file_location('normalize',Path(__file__).with_name('normalize-wdi.py'))
@@ -47,6 +49,30 @@ class Tests(unittest.TestCase):
   j={'oldObservations':obs.decode(),'oldPublished':pub.decode(),'oldObservationsSha256':n.digest(obs),'oldPublishedSha256':n.digest(pub)}
   (self.root/'data/acquisition/transaction.json').write_bytes(n.encode(j));(self.root/'data/observations.json').write_text('[null]')
   n.recover(self.root);self.assertEqual((self.root/'data/observations.json').read_bytes(),obs)
+ def test_recover_preserves_journal_when_prior_snapshot_is_missing(self):
+  candidate=n.candidate(self.root,BATCH,DATE)
+  approved=(candidate/'observations.json').read_bytes(),(candidate/'published.json').read_bytes()
+  n.transact(self.root,*approved)
+  observation_file=self.root/'data/observations.json'
+  published_file=self.root/'data/acquisition/published.json'
+  journal=self.root/'data/acquisition/transaction.json'
+  journal_record={'oldObservations':approved[0].decode(),'oldPublished':approved[1].decode(),
+                  'oldObservationsSha256':n.digest(approved[0]),'oldPublishedSha256':n.digest(approved[1])}
+  journal.write_bytes(n.encode(journal_record))
+  observation_file.write_bytes(n.encode([]))
+  (candidate/'observations.json').unlink()
+
+  with self.assertRaisesRegex(n.a.AcquisitionError,'canonical snapshot missing'):
+   n.recover(self.root)
+  self.assertEqual(json.loads(journal.read_bytes()),journal_record)
+  self.assertEqual(observation_file.read_bytes(),n.encode([]))
+  self.assertEqual(published_file.read_bytes(),approved[1])
+
+  (candidate/'observations.json').write_bytes(approved[0])
+  n.recover(self.root)
+  self.assertEqual((observation_file.read_bytes(),published_file.read_bytes()),approved)
+  self.assertFalse(journal.exists())
+
  def test_null_zero_and_precision(self):
   for token,expected in [('null',None),('0','0'),('9007199254740993.123456789','9007199254740993.123456789')]:
    folder=self.root/'data/acquisition/raw/world-bank-wdi'/BATCH
@@ -72,8 +98,55 @@ class Tests(unittest.TestCase):
    with self.assertRaises(Exception):n.normalize(self.root,BATCH,DATE)
    p.write_bytes(original)
   with self.assertRaises(Exception):n.normalize(self.root,BATCH,'2024-02-30')
+ def test_restore_rejects_unprepared_canonical_target(self):
+  candidate=n.candidate(self.root,BATCH,DATE)
+  approved=(candidate/'observations.json').read_bytes(),(candidate/'published.json').read_bytes()
+  n.transact(self.root,*approved)
+  empty=next((self.root/'data/acquisition/curated').glob('backup-*'))
+  n.transact(self.root,(empty/'observations.json').read_bytes(),(empty/'published.json').read_bytes())
+  backup=next(p for p in empty.parent.glob('backup-*') if (p/'published.json').read_bytes()==approved[1])
+  original=(self.root/'data/observations.json').read_bytes(),(self.root/'data/acquisition/published.json').read_bytes()
+  for filename,damage in [('observations.json',None),('published.json',b'{}')]:
+   with self.subTest(filename=filename):
+    path=candidate/filename
+    content=path.read_bytes()
+    if damage is None:
+     path.unlink()
+    else:
+     path.write_bytes(damage)
+    result=subprocess.run([sys.executable,str(self.root/'scripts/normalize-wdi.py'),'restore','--candidate',str(backup)],capture_output=True,text=True)
+    self.assertEqual(result.returncode,1,result.stdout)
+    self.assertIn('canonical snapshot',result.stdout)
+    self.assertEqual(((self.root/'data/observations.json').read_bytes(),(self.root/'data/acquisition/published.json').read_bytes()),original)
+    self.assertFalse((self.root/'data/acquisition/transaction.json').exists())
+    path.write_bytes(content)
+  result=subprocess.run([sys.executable,str(self.root/'scripts/normalize-wdi.py'),'restore','--candidate',str(candidate)],capture_output=True,text=True)
+  self.assertEqual(result.returncode,0,result.stdout)
+  self.assertEqual((self.root/'data/observations.json').read_bytes(),approved[0])
+
+ def test_publish_rejects_changed_review_diff(self):
+  candidate=n.candidate(self.root,BATCH,DATE)
+  diff_file=candidate/'diff.json'
+  diff=json.loads(diff_file.read_bytes())
+  self.assertEqual(len(diff['changes']),6)
+  diff['changes']=[]
+  diff_file.write_bytes(n.encode(diff))
+  result=subprocess.run([sys.executable,str(self.root/'scripts/normalize-wdi.py'),'publish','--candidate',str(candidate)],capture_output=True,text=True)
+  self.assertEqual(result.returncode,1,result.stdout)
+  self.assertIn('candidate review diff changed',result.stdout)
+  self.assertEqual(json.loads((self.root/'data/observations.json').read_bytes()),[])
+
+ def test_publish_refuses_pending_recovery_before_review(self):
+  candidate=n.candidate(self.root,BATCH,DATE)
+  journal=self.root/'data/acquisition/transaction.json'
+  journal.write_text('{}')
+  result=subprocess.run([sys.executable,str(self.root/'scripts/normalize-wdi.py'),'publish','--candidate',str(candidate)],capture_output=True,text=True)
+  self.assertEqual(result.returncode,1,result.stdout)
+  self.assertIn('pending publication journal',result.stdout)
+  self.assertTrue(journal.exists())
+  self.assertEqual(json.loads((self.root/'data/observations.json').read_bytes()),[])
+
  def test_revision_requires_acceptance(self):
-  import subprocess
   d=n.candidate(self.root,BATCH,DATE);n.transact(self.root,(d/'observations.json').read_bytes(),(d/'published.json').read_bytes())
   folder=self.root/'data/acquisition/raw/world-bank-wdi'/BATCH
   raw=(folder/'data-1.json').read_bytes();modified=re.sub(rb'("value":\s*)([0-9.]+|null)',lambda m:m[1]+b'1',raw,count=1)
@@ -86,6 +159,9 @@ class Tests(unittest.TestCase):
   d=n.candidate(self.root,new_id,DATE)
   cmd=['python3',str(self.root/'scripts/normalize-wdi.py'),'publish','--candidate',str(d)]
   denied=subprocess.run(cmd,capture_output=True,text=True);self.assertNotEqual(denied.returncode,0);self.assertIn('revisions require',denied.stdout)
+  restore=subprocess.run(cmd[:2]+['restore','--candidate',str(d)],capture_output=True,text=True)
+  self.assertEqual(restore.returncode,1,restore.stdout)
+  self.assertIn('restore target has no verified history',restore.stdout)
   accepted=subprocess.run(cmd+['--accept-revisions'],capture_output=True,text=True);self.assertEqual(accepted.returncode,0,accepted.stdout+accepted.stderr)
  def test_lock(self):
   (self.root/'data/acquisition/.publication.lock').touch()

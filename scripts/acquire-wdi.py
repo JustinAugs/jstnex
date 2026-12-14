@@ -113,13 +113,14 @@ def fetch(url, transport, sleep=time.sleep, events=None):
                 raise AcquisitionError('retry budget exhausted')
             sleep(retry_delay(headers.get('retry-after'), attempt))
             continue
-        if status != 200 or not safe_url(final):
+        if status != 200 or final != url or not safe_url(final):
             raise AcquisitionError('HTTP/redirect rejected')
-        if 'application/json' not in headers.get('content-type', '').lower() or len(raw) > LIMIT:
+        content_type = headers.get('content-type', '').split(';', 1)[0].strip().lower()
+        if content_type != 'application/json' or len(raw) > LIMIT:
             raise AcquisitionError('content type/size rejected')
         decode(raw)
         return raw, {'requestUrl': url, 'finalUrl': final, 'httpStatus': status,
-                     'contentType': headers['content-type'], 'retrievedAt': now(), 'attempts': attempt + 1}
+                     'contentType': content_type, 'retrievedAt': now(), 'attempts': attempt + 1}
     raise AcquisitionError('unreachable')
 
 def positive_int(value):
@@ -136,6 +137,15 @@ def envelope(raw, expected_page):
     if page != expected_page or pages > 6 or page > pages or total > 6 or not rows or any(not isinstance(r, dict) for r in rows):
         raise AcquisitionError('pagination/rows outside pilot')
     return meta, rows, pages, total
+
+def failure_receipt(exc):
+    if isinstance(exc, Deferred):
+        return {'status': 'deferred', 'error': 'upstream_retry_deferred'}
+    if isinstance(exc, AcquisitionError):
+        return {'status': 'failed', 'error': 'acquisition_check_failed'}
+    if isinstance(exc, OSError):
+        return {'status': 'failed', 'error': 'io_failed'}
+    return {'status': 'failed', 'error': 'unexpected_failure'}
 
 def acquire(output, transport, root=ROOT, sleep=time.sleep, write_file=None):
     output = Path(output)
@@ -155,6 +165,7 @@ def acquire(output, transport, root=ROOT, sleep=time.sleep, write_file=None):
     run = {'runId': run_id, 'startedAt': now(), 'status': 'running', 'events': []}
     stage = Path(tempfile.mkdtemp(prefix='.candidate-', dir=output))
     files, identity = [], []
+    phase = 'fetch'
     try:
         data_rows = []
         source_updated = None
@@ -163,7 +174,9 @@ def acquire(output, transport, root=ROOT, sleep=time.sleep, write_file=None):
             baseline_meta = None
             while page <= target_pages:
                 url = url_for(kind, page)
+                phase = 'fetch'
                 raw, receipt = fetch(url, transport, sleep, run['events'])
+                phase = 'validate_response'
                 meta, rows, pages, total = envelope(raw, page)
                 comparable = {k: v for k, v in meta.items() if k != 'page'}
                 if baseline_meta is not None and comparable != baseline_meta:
@@ -173,7 +186,9 @@ def acquire(output, transport, root=ROOT, sleep=time.sleep, write_file=None):
                     raise AcquisitionError('inconsistent pagination')
                 target_pages, target_total = pages, total
                 name = f'{kind}-{page}.json'
+                phase = 'stage_raw_page'
                 write_file(stage / name, raw)
+                phase = 'validate_response'
                 digest = hashlib.sha256(raw).hexdigest()
                 files.append({**receipt, 'file': name, 'sha256': digest, 'bytes': len(raw), 'page': page, 'pages': pages, 'total': total})
                 identity.append([url, digest])
@@ -220,6 +235,7 @@ def acquire(output, transport, root=ROOT, sleep=time.sleep, write_file=None):
                     'retrievedAt': files[0]['retrievedAt'], 'completedAt': now(), 'pythonVersion': platform.python_version(),
                     'collectorVersion': '1', 'upstreamDatasetUpdatedAt': run['upstreamDatasetUpdatedAt'],
                     'attribution': s['attribution'], 'licenseUrl': s['licenseUrl'], 'termsUrl': s['termsUrl'], 'files': files}
+        phase = 'commit_raw_batch'
         write_file(stage / 'manifest.json', (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode())
         target = output / batch_id
         if target.exists():
@@ -234,7 +250,7 @@ def acquire(output, transport, root=ROOT, sleep=time.sleep, write_file=None):
         run.update(status='complete', batchId=batch_id, requests=files)
         return run
     except Exception as exc:
-        run.update(status='deferred' if isinstance(exc, Deferred) else 'failed', error=str(exc))
+        run.update(failure_receipt(exc), phase=phase)
         raise
     finally:
         if stage.exists():
@@ -251,7 +267,7 @@ def main():
         result = acquire(args.output, Transport(args.ca_file))
         print(json.dumps({'status': result['status'], 'batchId': result['batchId'], 'runId': result['runId']}))
     except Exception as exc:
-        print(json.dumps({'status': 'deferred' if isinstance(exc, Deferred) else 'failed', 'error': str(exc)}))
+        print(json.dumps(failure_receipt(exc)))
         return 1
     return 0
 

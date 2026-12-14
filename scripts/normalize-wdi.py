@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 
@@ -94,13 +93,25 @@ def verify_pair(root,observation_raw,published_raw):
     rows=json.loads(observation_raw);p=json.loads(published_raw)
     require(p.get('schemaVersion')==1,'publication version')
     if not rows and not p['batches']:
-        node_validate(root,rows,p);return
+        node_validate(root,rows,p)
+        return p
     require(len(p['batches'])==1,'one pilot batch required')
     b=p['batches'][0];expected,receipt=normalize(root,b['id'],b['checkedAt'])
     require(rows==expected and b==receipt,'observations/receipt differ from raw normalization')
     require(p.get('observationsSha256')==digest(observation_raw),'published output hash mismatch')
     require(p.get('snapshotPath')=='data/acquisition/curated/snapshot-'+digest(observation_raw),'snapshot pointer mismatch')
     node_validate(root,rows,p)
+    return p
+
+def verify_snapshot(root, observations_raw, published_raw):
+    manifest = verify_pair(root, observations_raw, published_raw)
+    if not manifest.get('snapshotPath'):
+        return
+    canonical = root / manifest['snapshotPath']
+    for name, expected in [('observations.json', observations_raw), ('published.json', published_raw)]:
+        path = canonical / name
+        require(path.is_file(), f'canonical snapshot missing {name}')
+        require(path.read_bytes() == expected, f'canonical snapshot differs in {name}')
 
 def recover(root):
     journal=root/'data/acquisition/transaction.json'
@@ -109,7 +120,7 @@ def recover(root):
         # Always roll back an interrupted transaction; never guess completion.
         old_obs=j['oldObservations'].encode();old_pub=j['oldPublished'].encode()
         require(digest(old_obs)==j['oldObservationsSha256'] and digest(old_pub)==j['oldPublishedSha256'],'journal corrupted')
-        verify_pair(root,old_obs,old_pub)
+        verify_snapshot(root,old_obs,old_pub)
         atomic(root/'data/observations.json',old_obs);atomic(root/'data/acquisition/published.json',old_pub)
         journal.unlink()
 
@@ -118,13 +129,16 @@ def locked(root,action):
     try:fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY)
     except FileExistsError as exc:raise a.AcquisitionError('publication lock exists; inspect stopped process before removing lock')from exc
     try:
-        os.write(fd,encode({'pid':os.getpid(),'startedAt':a.now()}));os.close(fd);return action()
+        with os.fdopen(fd, 'wb') as handle:
+            handle.write(encode({'pid': os.getpid(), 'startedAt': a.now()}))
+        return action()
     finally:lock.unlink()
 
 def transact(root,rows_raw,pub_raw,fail_after=None):
-    recover(root);verify_pair(root,rows_raw,pub_raw)
+    verify_snapshot(root,rows_raw,pub_raw)
+    recover(root)
     obs=root/'data/observations.json';pub=root/'data/acquisition/published.json'
-    old_obs,old_pub=obs.read_bytes(),pub.read_bytes();verify_pair(root,old_obs,old_pub)
+    old_obs,old_pub=obs.read_bytes(),pub.read_bytes();verify_snapshot(root,old_obs,old_pub)
     if old_obs==rows_raw and old_pub==pub_raw:return
     backup=root/'data/acquisition/curated'/('backup-'+digest(old_obs+old_pub))
     backup.mkdir(parents=True,exist_ok=True)
@@ -140,31 +154,52 @@ def transact(root,rows_raw,pub_raw,fail_after=None):
         if fail_after=='observations':raise OSError('simulated interrupted publication')
         atomic(pub,pub_raw)
         if fail_after=='manifest':raise OSError('simulated interrupted publication')
-        verify_pair(root,obs.read_bytes(),pub.read_bytes());journal.unlink()
+        verify_snapshot(root,obs.read_bytes(),pub.read_bytes());journal.unlink()
     except Exception:
         recover(root);raise
 
+def review_diff(before_rows, after_rows):
+    def key(row):
+        return row['sourceId'], row['indicatorId'], row['recordId'], row['period']
+
+    before = {key(row): row for row in before_rows}
+    after = {key(row): row for row in after_rows}
+    changes = [
+        {'key': list(item), 'before': before.get(item), 'after': after.get(item)}
+        for item in sorted(before.keys() | after.keys())
+        if before.get(item) != after.get(item)
+    ]
+    revision_fields = ('value', 'status', 'unit', 'currency', 'scale', 'priceBasis')
+    revisions = [
+        item for item in changes
+        if item['before'] is not None and item['after'] is not None
+        and any(item['before'].get(field) != item['after'].get(field) for field in revision_fields)
+    ]
+    return {'changes': changes, 'revisions': revisions,
+            'baseObservationsSha256': digest(encode(before_rows))}
+
 def candidate(root,batch_id,checked_at):
     require(not (root/'data/acquisition/transaction.json').exists(),'pending transaction; recover first')
-    old=json.loads((root/'data/observations.json').read_text());rows,receipt=normalize(root,batch_id,checked_at)
+    old_raw = (root / 'data/observations.json').read_bytes()
+    old_pub = (root / 'data/acquisition/published.json').read_bytes()
+    # Verify the pair before deriving a diff. Prepare can recreate a missing canonical copy.
+    old_p = verify_pair(root, old_raw, old_pub)
+    old = json.loads(old_raw)
     # Replaying an identical batch reuses its original review label.
-    old_p=json.loads((root/'data/acquisition/published.json').read_text())
-    if old_p.get('batches') and old_p['batches'][0]['id']==batch_id:
-        verify_pair(root,encode(old),encode(old_p))
-        rows,receipt=normalize(root,batch_id,old_p['batches'][0]['checkedAt'])
+    if old_p.get('batches') and old_p['batches'][0]['id'] == batch_id:
+        require(dt.date.fromisoformat(checked_at) <= dt.datetime.now(dt.timezone.utc).date(),
+                'future review date')
+        checked_at = old_p['batches'][0]['checkedAt']
+    rows, receipt = normalize(root, batch_id, checked_at)
     raw=encode(rows);p={'schemaVersion':1,'batches':[receipt],'observationsSha256':digest(raw),'snapshotPath':'data/acquisition/curated/snapshot-'+digest(raw)}
     verify_pair(root,raw,encode(p))
-    key=lambda r:(r['sourceId'],r['indicatorId'],r['recordId'],r['period'])
-    before={key(r):r for r in old};after={key(r):r for r in rows}
-    changes=[{'key':list(k),'before':before.get(k),'after':after.get(k)}for k in sorted(before.keys()|after.keys())if before.get(k)!=after.get(k)]
-    revisions=[x for x in changes if x['before'] is not None and x['after'] is not None and any(x['before'].get(f)!=x['after'].get(f)for f in ('value','status','unit','currency','scale','priceBasis'))]
     directory=root/'data/acquisition/curated'/('snapshot-'+digest(raw))
     directory.mkdir(parents=True,exist_ok=True)
     for name,content in [('observations.json',raw),('published.json',encode(p))]:
         path=directory/name
         if path.exists():require(path.read_bytes()==content,'immutable candidate conflict')
         else:atomic(path,content)
-    atomic(directory/'diff.json',encode({'changes':changes,'revisions':revisions,'baseObservationsSha256':digest(encode(old))}))
+    atomic(directory/'diff.json',encode(review_diff(old, rows)))
     return directory
 
 def main():
@@ -175,24 +210,37 @@ def main():
         if args.action=='recover':recover(root)
         elif args.action=='verify':
             require(not (root/'data/acquisition/transaction.json').exists(),'pending publication journal')
-            obs=(root/'data/observations.json').read_bytes();pub=(root/'data/acquisition/published.json').read_bytes()
-            verify_pair(root,obs,pub)
-            p=json.loads(pub)
-            if p.get('snapshotPath'):
-                snapshot=root/p['snapshotPath']
-                require((snapshot/'observations.json').read_bytes()==obs and (snapshot/'published.json').read_bytes()==pub,'canonical snapshot differs from mirror')
+            verify_snapshot(root, (root/'data/observations.json').read_bytes(),
+                            (root/'data/acquisition/published.json').read_bytes())
         elif args.action=='prepare':print(candidate(root,args.batch,args.checked_at))
         else:
+            require(not (root/'data/acquisition/transaction.json').exists(),
+                    'pending publication journal; recover first')
             require(args.candidate is not None,'candidate directory required')
-            directory=args.candidate.resolve();require(directory.is_relative_to((root/'data/acquisition/curated').resolve()),'candidate outside curated directory')
+            curated = (root/'data/acquisition/curated').resolve()
+            directory = args.candidate.resolve()
+            require(directory.is_relative_to(curated),'candidate outside curated directory')
+            observations = (directory/'observations.json').read_bytes()
+            published = (directory/'published.json').read_bytes()
+            old_observations = (root/'data/observations.json').read_bytes()
+            old_published = (root/'data/acquisition/published.json').read_bytes()
             if args.action=='publish':
-                diff=json.loads((directory/'diff.json').read_text());require(digest(encode(json.loads((root/'data/observations.json').read_text())))==diff['baseObservationsSha256'],'stale candidate; prepare again')
-                before=json.loads((root/'data/observations.json').read_text());after=json.loads((directory/'observations.json').read_text())
-                key=lambda r:(r['sourceId'],r['indicatorId'],r['recordId'],r['period'])
-                old={key(r):r for r in before}
-                revised=any(key(r) in old and any(old[key(r)].get(f)!=r.get(f)for f in ('value','status','unit','currency','scale','priceBasis'))for r in after)
-                require(not revised or args.accept_revisions,'revisions require explicit acceptance')
-            transact(root,(directory/'observations.json').read_bytes(),(directory/'published.json').read_bytes())
+                diff = json.loads((directory/'diff.json').read_bytes())
+                expected = review_diff(json.loads(old_observations), json.loads(observations))
+                require(diff.get('baseObservationsSha256') == expected['baseObservationsSha256'],
+                        'stale candidate; prepare again')
+                require(diff == expected, 'candidate review diff changed; prepare and review again')
+                require(not expected['revisions'] or args.accept_revisions,
+                        'revisions require explicit acceptance')
+            elif (observations, published) != (old_observations, old_published):
+                # A prepared snapshot is not publication history. The journaled
+                # writer saves the exact previous publication under its pair hash.
+                backup = curated / ('backup-' + digest(observations + published))
+                require((backup/'observations.json').is_file() and (backup/'published.json').is_file()
+                        and (backup/'observations.json').read_bytes() == observations
+                        and (backup/'published.json').read_bytes() == published,
+                        'restore target has no verified history; review and publish a new candidate')
+            transact(root, observations, published)
         return 0
     try:return locked(root,action)
     except Exception as exc:print(str(exc));return 1

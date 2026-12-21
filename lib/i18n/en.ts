@@ -8,6 +8,32 @@
   少写一个字段就会报错，不用担心漏翻。
 */
 const en = {
+  analytics: {
+    mapNote: "City points locate economy profiles on two views. Coverage comes from the published dataset.",
+    world: "Americas, Europe and South Asia",
+    eastAsia: "East and Southeast Asia",
+    mapUnavailable: "Map image unavailable. Use the directory links below.",
+    mapOpen: "Open economy profile",
+    mapPrompt: "Select a point to view coverage and open its profile.",
+    mapCredit: "Map outlines and city points by Natural Earth",
+    title: "Export trends",
+    back: "Back to country directory",
+    trend: "Annual trend",
+    selectYear: "Comparison year",
+    comparison: "Economy comparison",
+    chartUnit: "Chart scale in trillions of current US dollars",
+    exact: "Exact annual values",
+    tableCaption: "Calendar years · current US dollars · all available source decimal places",
+    source: "Source and publication",
+    upstream: "Upstream dataset update",
+    batch: "Published batch",
+    coverage: "Directory coverage",
+    outside: "Economies outside the directory are outside this pilot.",
+    covered: "Metric coverage",
+    directoryOnly: "Profile only",
+    empty: "No approved export observations are available.",
+    entry: "Export trends",
+  },
   countryMetrics: {
     "title": "Macroeconomic context",
     "uncovered": "This two-economy pilot does not yet cover this economy. No export value is implied.",

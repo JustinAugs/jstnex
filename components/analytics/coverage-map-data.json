@@ -1,0 +1,56 @@
+{
+  "world": {
+    "src": "/maps/coverage-world.webp",
+    "width": 1000,
+    "height": 430,
+    "markers": [
+      {
+        "code": "US",
+        "x": 28.608,
+        "y": 30.3511
+      },
+      {
+        "code": "DE",
+        "x": 53.7221,
+        "y": 20.7579
+      },
+      {
+        "code": "IN",
+        "x": 71.4444,
+        "y": 37.6056
+      }
+    ]
+  },
+  "eastAsia": {
+    "src": "/maps/coverage-eastAsia.webp",
+    "width": 720,
+    "height": 640,
+    "markers": [
+      {
+        "code": "CN",
+        "x": 40.3516,
+        "y": 16.4894
+      },
+      {
+        "code": "KR",
+        "x": 60.3732,
+        "y": 20.7849
+      },
+      {
+        "code": "JP",
+        "x": 84.4329,
+        "y": 24.2055
+      },
+      {
+        "code": "VN",
+        "x": 20.4681,
+        "y": 50.845
+      },
+      {
+        "code": "SG",
+        "x": 16.7054,
+        "y": 86.7364
+      }
+    ]
+  }
+}

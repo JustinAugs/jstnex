@@ -5,7 +5,10 @@ const read = (path) => readFileSync(new URL(`../.next/${path}`, import.meta.url)
 const sitemap = read("server/app/sitemap.xml.body");
 const robots = read("server/app/robots.txt.body");
 const page = read("server/app/global.html");
+const analytics = read("server/app/analytics.html");
+assert.match(analytics, /rel="canonical" href="https?:\/\/[^"]+\/analytics"/);
 if (preview) {
+  assert.ok(analytics.includes('content="noindex'));
   assert.ok(page.includes("noindex"));
   assert.ok(robots.includes("Disallow: /"));
   assert.ok(!sitemap.includes("<url>"));
@@ -14,7 +17,9 @@ if (preview) {
     header.key === "X-Robots-Tag" && header.value === "noindex, nofollow")));
 } else {
   const countries = JSON.parse(readFileSync(new URL("../data/countries.json", import.meta.url), "utf8"));
-  assert.equal((sitemap.match(/<url>/g) || []).length, countries.length + 5);
+  assert.equal((sitemap.match(/<url>/g) || []).length, countries.length + 6);
+  assert.ok(sitemap.includes("/analytics</loc>"));
+  assert.ok(!analytics.includes('content="noindex'));
   for (const country of countries) assert.ok(sitemap.includes(`/global/${country.code.toLowerCase()}`));
   assert.ok(!sitemap.includes("<lastmod>"));
   assert.ok(robots.includes("Allow: /"));

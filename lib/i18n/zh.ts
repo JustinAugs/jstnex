@@ -7,6 +7,32 @@
 import type { Dictionary } from "./index";
 
 const zh: Dictionary = {
+  analytics: {
+    mapNote: "城市点位用于定位经济体档案，两幅地图分区展示；指标覆盖以发布数据为准。",
+    world: "美洲、欧洲与南亚",
+    eastAsia: "东亚与东南亚",
+    mapUnavailable: "地图暂不可用，可通过下方目录链接访问。",
+    mapOpen: "打开经济体档案",
+    mapPrompt: "选择点位可查看覆盖情况并打开档案。",
+    mapCredit: "陆地轮廓和城市点位来自 Natural Earth",
+    title: "出口额趋势",
+    back: "返回国家目录",
+    trend: "年度趋势",
+    selectYear: "对比年份",
+    comparison: "经济体对比",
+    chartUnit: "图表刻度单位为万亿当年美元",
+    exact: "年度精确值",
+    tableCaption: "自然年 · 当年美元 · 保留来源提供的小数位",
+    source: "来源与发布记录",
+    upstream: "上游数据集更新日期",
+    batch: "发布批次",
+    coverage: "目录覆盖",
+    outside: "目录以外的经济体未纳入本次试点。",
+    covered: "有指标覆盖",
+    directoryOnly: "仅有档案",
+    empty: "暂无获准发布的出口额观测。",
+    entry: "出口额趋势",
+  },
   countryMetrics: {
     "title": "宏观经济背景",
     "uncovered": "本次两经济体试点尚未覆盖此经济体，不表示其出口额为零。",

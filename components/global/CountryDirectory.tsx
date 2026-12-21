@@ -192,6 +192,7 @@ export default function CountryDirectory() {
 
       <nav aria-label={dict.global.title} className="atlas-chapters my-5 flex flex-wrap gap-2 text-small font-medium text-deep">
         <a href="#country-directory">{dict.review.countries}</a><a href="#port-directory">{dict.review.ports}</a><a href="#network-exploration">{dict.review.explore}</a>
+        <Link href="/analytics">{dict.analytics.entry}</Link>
       </nav>
       <p className="text-small text-mist">{dict.review.countryScope}</p>
       {/* 当前显示多少个 */}

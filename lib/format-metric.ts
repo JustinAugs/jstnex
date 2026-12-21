@@ -9,3 +9,12 @@ export function formatMetricDecimal(value: string, locale: string): string {
   const separator = new Intl.NumberFormat(locale).formatToParts(1.1).find(p => p.type === "decimal")?.value ?? ".";
   return tail ? `${whole}${separator}${tail}` : whole;
 }
+
+/** For comparison tables that display every source decimal place. */
+export function formatMetricExact(value: string, locale: string): string {
+  if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)) throw new Error("Invalid metric decimal");
+  const [integer, fraction] = value.split(".");
+  const format = new Intl.NumberFormat(locale);
+  const separator = format.formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? ".";
+  return format.format(BigInt(integer)) + (fraction ? separator + fraction : "");
+}

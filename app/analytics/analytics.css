@@ -182,3 +182,5 @@
 @media (min-width: 750px) {
   .coverage-map-panels { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
+
+.coverage-map { --color-deep: #283f66; --atlas-ink: #202b41; --atlas-muted: #50586a; }

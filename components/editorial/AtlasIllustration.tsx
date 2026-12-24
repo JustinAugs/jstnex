@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 type AtlasIllustrationProps = {
-  scene: "harbor" | "transfer" | "quay" | "lift" | "lift-study";
+  scene: "harbor" | "transfer" | "quay" | "lift" | "lift-study" | "warehouse" | "rail" | "air" | "corner";
   caption: string;
   sizes: string;
   preload?: boolean;

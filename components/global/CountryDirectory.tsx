@@ -29,7 +29,7 @@ import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
 import DemoBadge from "@/components/ui/DemoBadge";
 import { buttonStyles } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/StateBlock";
+
 import CountryCard from "@/components/cards/CountryCard";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -65,6 +65,7 @@ const ALL = "all";
     保证与 HTML 一致，hydration 完成后再切到客户端快照（可能已选欧洲）。
     与 lib/i18n/languageStore.ts 的模式一致。
 */
+let savedQuery = "";
 let savedRegion: string | null = null;
 let directoryReturn: { href: string; y: number } | null = null;
 
@@ -141,10 +142,16 @@ export default function CountryDirectory() {
   }, [selected]);
 
   // 根据选中项算出「这次要显示哪些国家」
-  const visible =
-    selected === ALL
-      ? COUNTRIES
-      : COUNTRIES.filter((country) => country.region === selected);
+  const query = useSyncExternalStore(subscribeRegion, () => savedQuery, () => "");
+  function setQuery(next: string) {
+    savedQuery = next;
+    regionListeners.forEach(listener => listener());
+  }
+  const term = query.trim().toLowerCase();
+  const matching = COUNTRIES.filter(country =>
+    [country.name.zh, country.name.en, country.code, ...country.ports]
+      .some(field => field.toLowerCase().includes(term)));
+  const visible = matching.filter(country => selected === ALL || country.region === selected);
 
   /*
     筛选按钮有两种值：「全部」和某个大区。
@@ -154,8 +161,8 @@ export default function CountryDirectory() {
   */
   const countOf = (region: typeof ALL | Region) =>
     region === ALL
-      ? COUNTRIES.length
-      : COUNTRIES.filter((country) => country.region === region).length;
+      ? matching.length
+      : matching.filter((country) => country.region === region).length;
 
   /*
     按钮上的文字：
@@ -171,30 +178,42 @@ export default function CountryDirectory() {
   const regionFilters: (typeof ALL | Region)[] = [ALL, ...REGIONS];
 
   return (
-    <div className="interior-atlas">
+    <div className="interior-atlas freight-atlas">
     <Section id="country-directory" className="atlas-workspace interior-directory scroll-mt-24">
-      <SectionHeader
-        title={dict.global.title}
-        description={dict.global.description}
-        // 页面唯一主标题用 h1（G-01）；视觉仍是 text-h2，只改语义
-        headingLevel="h1"
-        // Demo Data 标签放进标题自带的右上角插槽
-        action={<DemoBadge label={dict.global.demoBadge} />}
-      />
+      <div className="freight-intro">
+        <div>
+          <SectionHeader
+            title={dict.global.title}
+            description={dict.global.description}
+            // 页面唯一主标题用 h1（G-01）；视觉仍是 text-h2，只改语义
+            headingLevel="h1"
+            // Demo Data 标签放进标题自带的右上角插槽
+            action={<DemoBadge label={dict.global.demoBadge} />}
+          />
 
-      {/* ---------- 大区筛选 ---------- */}
-      <SegmentedControl
-        label={dict.global.filterLabel}
-        options={regionFilters.map(region => ({ value: region, label: <>{labelOf(region)} <span className="segment-count">{countOf(region)}</span></> }))}
-        value={selected}
-        onChange={setSavedRegion}
-      />
+          <nav aria-label={dict.global.title} className="atlas-chapters my-5 flex flex-wrap gap-2 text-small font-medium text-deep">
+            <a href="#country-directory">{dict.review.countries}</a><a href="#port-directory">{dict.review.ports}</a><a href="#network-exploration">{dict.review.explore}</a>
+            <Link href="/analytics">{dict.analytics.entry}</Link>
+          </nav>
+        </div>
+        <AtlasIllustration scene="rail" caption={dict.atlas.scenes.rail + " · " + dict.atlas.generic}
+          sizes="(max-width: 760px) 88vw, 420px" preload />
+      </div>
+      <div className="freight-filter">
+        <input type="search" aria-label={dict.atlas.search} placeholder={dict.atlas.search}
+          value={query} onChange={event => {
+            setQuery(event.target.value);
+          }} />
+        {/* ---------- 大区筛选 ---------- */}
+        <SegmentedControl
+          label={dict.global.filterLabel}
+          options={regionFilters.map(region => ({ value: region, label: <>{labelOf(region)} <span className="segment-count">{countOf(region)}</span></> }))}
+          value={selected}
+          onChange={setSavedRegion}
+        />
 
-      <nav aria-label={dict.global.title} className="atlas-chapters my-5 flex flex-wrap gap-2 text-small font-medium text-deep">
-        <a href="#country-directory">{dict.review.countries}</a><a href="#port-directory">{dict.review.ports}</a><a href="#network-exploration">{dict.review.explore}</a>
-        <Link href="/analytics">{dict.analytics.entry}</Link>
-      </nav>
-      <p className="text-small text-mist">{dict.review.countryScope}</p>
+      </div>
+      <p className="mt-3 text-small text-mist">{dict.review.countryScope}</p>
       {/* 当前显示多少个 */}
       <p role="status" className="mt-6 text-small text-mist">
         {visible.length} {dict.global.countLabel}
@@ -202,8 +221,10 @@ export default function CountryDirectory() {
 
       {/* ---------- 国家卡片网格 ---------- */}
       {visible.length === 0 ? (
-        // 现在的数据一定筛得出来，这里是为将来数据变动态准备的保险
-        <EmptyState className="mt-6" />
+        <button className="freight-reset" onClick={() => {
+          setQuery("");
+          setSavedRegion(ALL);
+        }}>{dict.atlas.reset}</button>
       ) : (
         <div className="interior-country-grid mt-6 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3"
           onClickCapture={(event) => {

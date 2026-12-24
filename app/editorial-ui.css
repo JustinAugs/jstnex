@@ -445,3 +445,89 @@ body:has(.interior-atlas) > footer .tracking-label {
 }
 
 .interior-atlas .atlas-illustration img[src*="harbor"] { background: transparent; }
+
+/* H06 freight studies */
+.freight-atlas, .interior-profile, .interior-knowledge {
+  --atlas-ink: #202b41;
+  --atlas-muted: #50586a;
+  --atlas-field: #eceff5;
+  --color-deep: #283f66;
+  --atlas-line: #d7dbe4;
+}
+.freight-intro, .freight-filter {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+}
+.freight-intro { margin-bottom: 1.75rem; }
+.freight-intro figure { max-width: 26rem; margin-inline: auto; text-align: center; }
+.freight-intro .atlas-illustration img,
+.interior-profile .atlas-illustration img:is([src*="rail"],[src*="air"],[src*="warehouse"]) {
+  background: transparent;
+  filter: drop-shadow(0 10px 10px #2538551a);
+}
+.freight-atlas .interior-network-field {
+  background: radial-gradient(ellipse at 75% 50%,#f8fafc,#e5eaf4);
+}
+.freight-atlas .interior-globe { background: transparent; }
+.interior-globe .fill-surface { fill: #dbe5f5; stroke: #869cbd; }
+.interior-globe .stroke-line { stroke: #94aacc; }
+.interior-globe .fill-deep { fill: #263e68; }
+.interior-globe [role="button"][aria-pressed="true"] .fill-deep { fill: #b94719; }
+.freight-filter input {
+  min-width: 0;
+  width: 100%;
+  min-height: 3.5rem;
+  border: 1px solid #aab4c7;
+  border-radius: 1rem;
+  padding: .8rem 1.1rem;
+  background: white;
+}
+.freight-filter input::placeholder { color: #575f6d; }
+.freight-filter .segmented-control { border-radius: 1rem; background: #e6eaf2; }
+.freight-filter .segmented-control button { flex: 1 auto; text-align: center; border-radius: .8rem; }
+.freight-atlas .interior-country-grid > a { border-radius: 1.15rem; }
+.freight-atlas .interior-country-grid > a:is(:hover,:focus-visible) {
+  border-color: #627ea9;
+  box-shadow: 0 8px 24px #203e6712;
+}
+.freight-reset { min-height: 44px; color: #26416d; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+.lift-stage { position: relative; }
+.lift-stage img { display: block; width: 100%; height: auto; border-radius: 1.25rem; }
+.lift-stage button, .part-list button { cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 44px; }
+.lift-stage button { position: absolute; transform: translate(-50%, -50%); width: 44px; border-radius: 50%; }
+.lift-stage span, .part-list span {
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: #253e65; color: white; border: 2px solid white; font-size: .875rem;
+}
+.lift-stage button[aria-pressed="true"] span, .part-list button[aria-pressed="true"] span {
+  background: #b94312; box-shadow: 0 0 0 4px #f9a46b61;
+}
+.part-list { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.3rem 0; }
+.part-list button { gap: .4rem; padding: .4rem .85rem .4rem .42rem; border-radius: 2rem; background: white; }
+.part-list button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #b94312; }
+.part-note { min-height: 4.8em; }
+#lift-explorer { row-gap: 1.25rem; }
+#lift-explorer > p { color: var(--atlas-muted); font-size: .92rem; }
+@media (min-width: 761px) {
+  .freight-intro { grid-template-columns: 1.45fr 1fr; }
+}
+@media (min-width: 980px) {
+  .freight-filter { grid-template-columns: 1fr 1.8fr; }
+}
+
+.interior-profile .country-masthead { background: #eceff5; }
+#lift-explorer h2 { font-weight: 650; }
+@media (max-width: 460px) {
+  .part-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .part-list button {
+    flex-direction: column;
+    font-size: .84rem;
+    padding: .55rem .15rem;
+    border-radius: 1rem;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .lift-stage span { width: 1.5rem; height: 1.5rem; font-size: .75rem; }
+  .part-note { min-height: 0; }
+}

@@ -12,6 +12,7 @@
   这个「服务端外壳 + 客户端组合层」的写法，TASK 05 / 06 的页面会原样复用。
 */
 
+import LiftExplorer from "./LiftExplorer";
 import AtlasIllustration from "@/components/editorial/AtlasIllustration";
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -35,6 +36,7 @@ export default function SupplyChainView() {
 
         {/* SCOR：给整页一个坐标系 */}
         <nav aria-label={dict.supplyChain.title} className="flex flex-wrap gap-4 text-small font-medium text-deep">
+          <a href="#lift-explorer" className="underline underline-offset-4">{dict.atlas.inspect}</a>
           <a href="#concept-library" className="underline underline-offset-4">{dict.review.concepts}</a>
           <a href="#scor-processes" className="underline underline-offset-4">{dict.review.scor}</a>
           <a href="/tools" className="underline underline-offset-4">{dict.review.learn}</a>
@@ -45,15 +47,7 @@ export default function SupplyChainView() {
 
       <ConceptLibrary />
       <div className="interior-field">
-        <Section className="interior-knowledge-spread">
-          <div>
-            <h2>{dict.atlas.shipping.lift.title}</h2>
-            <p>{dict.atlas.shipping.lift.description}</p>
-            <p>{dict.atlas.shipping.handoffs}</p>
-            <p>{dict.atlas.shipping.unit}</p>
-          </div>
-          <AtlasIllustration scene="lift-study" caption={dict.atlas.shipping.lift.caption} sizes="(max-width: 720px) 90vw, 425px" />
-        </Section>
+        <LiftExplorer />
       </div>
       <Section className="interior-scor">
         <ScorFramework />

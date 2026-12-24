@@ -76,6 +76,9 @@ export function AtlasShipping() {
           />
           <h3>{content.lift.title}</h3>
           <p>{content.lift.description}</p>
+          <Link className="atlas-text-link mt-2" href="/supply-chain#lift-explorer">
+            {dict.atlas.inspect}<span aria-hidden="true" className="ml-2">→</span>
+          </Link>
         </div>
       </div>
       <div className="atlas-shipping-note">

@@ -78,6 +78,22 @@ const zh: Dictionary = {
   },
 
   atlas: {
+    search: "搜索国家、国家代码或港口",
+    reset: "清除搜索和筛选",
+    scenes: {
+      warehouse: "仓库装卸区", rail: "铁路货运", air: "航空货运",
+      harbor: "港区作业", transfer: "港口转运", quay: "岸桥装卸",
+    },
+    generic: "概念模型，不对应具体设施",
+    inspect: "认识吊装结构",
+    closer: "放大角件连接处",
+    overview: "返回整体视图",
+    detail: "局部示意图中的吊具位于顶部角件上方",
+    parts: [
+      { name: "吊索", note: "沿着深色吊索向下看，它连接到橙色框架上的吊耳。" },
+      { name: "吊具", note: "橙色框架跨过箱顶，将四个锁头分别对准箱体四角。" },
+      { name: "角件", note: "锁头与角柱顶端的角件连接。这个视角只能看到外部，内部锁紧机构未展示。" },
+    ],
     countries: {
       title: "从新加坡看转运",
       description: "货物有时需要在港口换船。打开新加坡资料，了解转运枢纽在区域货物流动中的角色。",

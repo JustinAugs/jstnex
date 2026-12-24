@@ -33,6 +33,12 @@ type CountryDetailProps = {
 export default function CountryDetail({ country, snapshot }: CountryDetailProps) {
   const { language, dict } = useLanguage();
 
+  // Editorial examples only. The scene is not country data.
+  const examples = {
+    CN: "harbor", US: "warehouse", DE: "rail", SG: "transfer",
+    KR: "quay", JP: "air", VN: "warehouse", IN: "rail",
+  } as const;
+  const example = examples[country.code as keyof typeof examples] ?? "harbor";
   const labels = dict.countryDetail.labels;
   const provenance = provenanceOf(country);
 
@@ -70,8 +76,8 @@ export default function CountryDetail({ country, snapshot }: CountryDetailProps)
         </p>
         </div>
         <AtlasIllustration
-          scene={country.code === "SG" ? "transfer" : "quay"}
-          caption={country.code === "SG" ? dict.atlas.countries.caption : dict.atlas.shipping.quay.caption}
+          scene={example}
+          caption={dict.atlas.scenes[example] + " · " + dict.atlas.generic}
           sizes="(max-width: 720px) 85vw, 435px"
         />
       </div>

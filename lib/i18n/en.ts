@@ -79,6 +79,22 @@ const en = {
   },
 
   atlas: {
+    search: "Find a country, code or port",
+    reset: "Clear search and filters",
+    scenes: {
+      warehouse: "Warehouse loading bays", rail: "Rail freight", air: "Air cargo",
+      harbor: "Port operations", transfer: "Transshipment", quay: "Quay cranes",
+    },
+    generic: "Illustrative model, not a specific facility",
+    inspect: "Explore the lift",
+    closer: "See the corner connection",
+    overview: "Back to the full model",
+    detail: "Detail of the spreader above a top corner fitting",
+    parts: [
+      { name: "Lifting sling", note: "Follow the dark line down to the lifting lug on the orange frame." },
+      { name: "Spreader", note: "The orange frame spans the roof and aligns its four locks with the container corners." },
+      { name: "Corner fitting", note: "The lock engages the fitting at the top of the post. The internal mechanism is hidden in this view." },
+    ],
     countries: {
       title: "Transshipment in Singapore",
       description: "Cargo sometimes changes ships at a port. Explore Singapore’s profile to learn how a transshipment hub fits into regional cargo flows.",

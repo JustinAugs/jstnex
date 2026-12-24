@@ -236,8 +236,7 @@ uses the standard form only.
 
 Note on wording: the product phases in the long-term vision below —
 **V1 Structure / V2 Real data / V3 Intelligence** — are stages, not version
-numbers. The version `v1.0.0` itself will be reached at TASK 10 (Database &
-Data Pipeline), by which point the five-page MVP will long since have shipped.
+numbers. Version ranges below are roadmap targets. See the [release checklist](docs/TASK-11.06-RELEASE.md) for the current candidate.
 
 | Task | Goal                                                | Version  | Status      |
 | ---- | --------------------------------------------------- | -------- | ----------- |
@@ -251,8 +250,8 @@ Data Pipeline), by which point the five-page MVP will long since have shipped.
 | 07   | **Product Experience** — page-level visual audits and improvements (07.01 Global audit, 07.02 Global improvement, 07.03 audit closure) | v0.7.x | Done |
 | 08   | Data foundation & quality (shared types, validation) | v0.8.x   | Done        |
 | 09   | Data acquisition — bounded official API pilot, then scoped collection | v0.9.x | Limited country-data pilot — v0.9.0 |
-| 10   | Database & data pipeline — PostgreSQL + FastAPI     | v1.0.x   | Planned     |
-| 11   | Analytics & visualisation (charts, maps)            | v1.1.x   | Planned     |
+| 10   | Reviewed static snapshots and recovery | v1.0.x | Static pipeline implemented, database/API deferred     |
+| 11   | Analytics & visualisation (charts, maps)            | v1.1.x   | Preview verified, release pending     |
 | 12   | Intelligence & AI (RAG over curated sources)        | v1.2.x   | Planned     |
 
 TASK 01–06 delivered the five-page MVP (the **V1 — Structure** phase). TASK 07

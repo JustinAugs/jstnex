@@ -1,8 +1,12 @@
 # JSTNEX 统一进度与编号
 
-2026-11-25。当前权威索引；[此前时序快照](PROJECT-STATUS-BEFORE-09.06.md)保留原始阶段记录，不能覆盖下列当前结论。
+当前索引更新至 TASK 11.06；[此前时序快照](PROJECT-STATUS-BEFORE-09.06.md)保留原始阶段记录，不能覆盖下列当前结论。
 
 ## 1. 当前状态
+
+正式站 f89ff7c，候选 9f4b99e。原生 Safari、实体手机与上线决定待处理。详见[发布清单](TASK-11.06-RELEASE.md)。
+
+### 2026-11-25 历史基线
 
 产品基线4aa43ba；TASK09首批有限数据试点技术验收完成，详见[09.06报告](TASK-09.06-COMPLETION-REPORT.md)。一个WDI指标、CN/US、2022—2024共6观测已在中英国家详情展示；原8国、13企业、14概念、7SCOR、4计算器不变。数据11数组/68条、0错误/5覆盖警告。
 
@@ -24,9 +28,9 @@
 
 TASK01—08的MVP、体验和数据基础历史范围已完成；接管维护H01—H04与发现号D/G/L不占用原TASK编号。V1/V2/V3是Structure/Real data/Intelligence远景，不是软件版本。
 
-后续总体路线仍为TASK10数据库/API、TASK11分析/地图、TASK12AI。尚未实施，不因六条数据展示完成而提前宣布后端或AI完成。
+TASK 10 保留 Git 静态快照，已完成[发布与恢复加固](TASK-10.02-STATIC-PUBLICATION-HARDENING.md)，数据库/API 暂缓。TASK 11 趋势图、精确值表与[地图](TASK-11.04-05-COVERAGE-MAP.md)已进入预览。TASK 12 AI 尚未启动。
 
-## 4. 未关闭事项
+## 4. 09.06 时记录的遗留项（历史状态）
 
 - L01：Order/Return概念覆盖和三个概念企业引用缺口，5警告保留。
 - 09.05：ASCM/IBM/DHL复用许可与企业逐字段证据未齐，不能编造来源或改为official。
@@ -39,4 +43,4 @@ TASK01—08的MVP、体验和数据基础历史范围已完成；接管维护H01
 
 默认内部规划→执行→核查→总结及下一步，按AGENTS执行。来源政策见[SOURCE-ADMISSION-POLICY](SOURCE-ADMISSION-POLICY.md)，模型与维护命令见[DATA-SCHEMA](DATA-SCHEMA.md)，全部本轮检查/限制与云端证据见[09.06报告](TASK-09.06-COMPLETION-REPORT.md)。
 
-下一步按[TASK10.00方案入口](TASK-10.00-BACKEND-PLANNING.md)评估数据库/API需求；不因版本发布就自动安装后端或扩数据源。
+下一步完成 11.06 设备验收与发布决策。发布后核对正式域名、提交和索引状态，再评估 TASK 12。

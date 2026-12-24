@@ -4,7 +4,7 @@
 
 ## 1. 当前状态
 
-正式站 f89ff7c，候选 9f4b99e。原生 Safari、实体手机与上线决定待处理。详见[发布清单](TASK-11.06-RELEASE.md)。
+TASK 11 纳入 [v1.1.0](RELEASE-1.1.0.md)。Mac Safari 已通过限定验收，实体手机按用户决定后续单列。发布身份以远端标签与正式域名绑定为准。
 
 ### 2026-11-25 历史基线
 
@@ -28,7 +28,7 @@
 
 TASK01—08的MVP、体验和数据基础历史范围已完成；接管维护H01—H04与发现号D/G/L不占用原TASK编号。V1/V2/V3是Structure/Real data/Intelligence远景，不是软件版本。
 
-TASK 10 保留 Git 静态快照，已完成[发布与恢复加固](TASK-10.02-STATIC-PUBLICATION-HARDENING.md)，数据库/API 暂缓。TASK 11 趋势图、精确值表与[地图](TASK-11.04-05-COVERAGE-MAP.md)已进入预览。TASK 12 AI 尚未启动。
+TASK 10 保留 Git 静态快照，已完成[发布与恢复加固](TASK-10.02-STATIC-PUBLICATION-HARDENING.md)，数据库/API 暂缓。TASK 11 趋势图、精确值表与[地图](TASK-11.04-05-COVERAGE-MAP.md)已纳入 v1.1.0。TASK 12 AI 尚未启动。
 
 ## 4. 09.06 时记录的遗留项（历史状态）
 
@@ -43,4 +43,4 @@ TASK 10 保留 Git 静态快照，已完成[发布与恢复加固](TASK-10.02-ST
 
 默认内部规划→执行→核查→总结及下一步，按AGENTS执行。来源政策见[SOURCE-ADMISSION-POLICY](SOURCE-ADMISSION-POLICY.md)，模型与维护命令见[DATA-SCHEMA](DATA-SCHEMA.md)，全部本轮检查/限制与云端证据见[09.06报告](TASK-09.06-COMPLETION-REPORT.md)。
 
-下一步完成 11.06 设备验收与发布决策。发布后核对正式域名、提交和索引状态，再评估 TASK 12。
+下一步评估 TASK 12.00 的问题范围、数据边界与可行性。11.06.02 实体手机验收独立跟踪。

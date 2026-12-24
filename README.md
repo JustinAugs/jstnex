@@ -9,12 +9,10 @@ companies that move goods between them.
 
 It is built in public, one task at a time, by one student learning to code.
 
-> **Current status:** The five-page MVP and TASK 09.01–09.04 data pilot are implemented.
-> CN/US country details show six sourced 2022–2024 annual exports-of-goods-and-services
-> observations, with units, dates and license links. Other profiles remain curated;
-> Home demo figures and teaching calculators retain their explicit boundaries.
-> Version **0.9.0** packages this limited, verified country-data pilot. Browser coverage
-> is scoped to recorded Chrome samples; broader accessibility and style findings remain.
+> **Current status** — v1.1.0 adds export trends, an exact-value table and a coverage map.
+> The approved WDI snapshot covers China and the United States in 2022–2024.
+> Six additional profiles have no published observations. Physical phone testing is pending.
+> See the [release notes](docs/RELEASE-1.1.0.md).
 
 
 ---
@@ -236,7 +234,7 @@ uses the standard form only.
 
 Note on wording: the product phases in the long-term vision below —
 **V1 Structure / V2 Real data / V3 Intelligence** — are stages, not version
-numbers. Version ranges below are roadmap targets. See the [release checklist](docs/TASK-11.06-RELEASE.md) for the current candidate.
+numbers. Version ranges below are roadmap targets. See the [release notes](docs/RELEASE-1.1.0.md) for scope and verification.
 
 | Task | Goal                                                | Version  | Status      |
 | ---- | --------------------------------------------------- | -------- | ----------- |
@@ -251,7 +249,7 @@ numbers. Version ranges below are roadmap targets. See the [release checklist](d
 | 08   | Data foundation & quality (shared types, validation) | v0.8.x   | Done        |
 | 09   | Data acquisition — bounded official API pilot, then scoped collection | v0.9.x | Limited country-data pilot — v0.9.0 |
 | 10   | Reviewed static snapshots and recovery | v1.0.x | Static pipeline implemented, database/API deferred     |
-| 11   | Analytics & visualisation (charts, maps)            | v1.1.x   | Preview verified, release pending     |
+| 11   | Analytics & visualisation (charts, maps)            | v1.1.x   | Included in v1.1.0     |
 | 12   | Intelligence & AI (RAG over curated sources)        | v1.2.x   | Planned     |
 
 TASK 01–06 delivered the five-page MVP (the **V1 — Structure** phase). TASK 07

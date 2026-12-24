@@ -342,3 +342,46 @@ body:has(.atlas-home) > header .tracking-label {
     transform: scale(.98);
   }
 }
+
+/* H06: three views of a single terminal. */
+.atlas-home {
+  --atlas-dark: #233654;
+  --atlas-dark-muted: #dbe2ee;
+  --atlas-ink: #202b41;
+  --atlas-muted: #515865;
+  --atlas-field: #edeef2;
+}
+.atlas-hero {
+  padding-block: clamp(1.75rem, 3vw, 3rem) clamp(3rem, 5vw, 5rem);
+}
+.atlas-hero .atlas-primary { border-radius: 2rem; padding-inline: 1.35rem; }
+.port-study { min-width: 0; text-align: center; }
+.port-study img { aspect-ratio: 3 / 2; }
+.port-study .atlas-illustration img[src*="harbor"] {
+  background: transparent;
+  filter: drop-shadow(0 16px 12px rgb(34 47 70 / .12));
+}
+.port-study figcaption { min-height: 3em; text-wrap: balance; }
+.port-views {
+  display: inline-flex;
+  max-width: 100%;
+  background: #e6e8ed;
+  border-radius: 2rem;
+  padding: .24rem;
+}
+.port-views button {
+  min-width: 0;
+  min-height: 44px;
+  padding: .4rem clamp(.72rem, 1.6vw, 1.45rem);
+  border-radius: inherit;
+  font-size: .91rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.port-views button:hover { background: #fdfdfc; }
+.port-views button[aria-pressed="true"] { background: var(--atlas-dark); color: white; }
+.port-views button:focus-visible { outline: 3px solid #b74a1f; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .port-views button { transition: background-color 180ms ease, color 180ms ease; }
+  .port-study figure { animation-delay: 0s; }
+}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 type AtlasIllustrationProps = {
-  scene: "harbor" | "transfer" | "quay" | "lift";
+  scene: "harbor" | "transfer" | "quay" | "lift" | "lift-study";
   caption: string;
   sizes: string;
   preload?: boolean;
@@ -16,7 +16,7 @@ export default function AtlasIllustration({
   return (
     <figure className="atlas-illustration">
       <Image
-        src={`/images/atlas-illustrations/${scene}.webp`}
+        src={`/images/atlas-port-h06/${scene}.webp`}
         alt=""
         width={1536}
         height={1024}

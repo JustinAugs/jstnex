@@ -49,7 +49,7 @@ export default function Home() {
   return (
     <div ref={home} className="atlas-home">
       {/* ---------- 2. Hero ---------- */}
-      <Hero content={dict.hero} />
+      <Hero content={dict.hero} atlas={dict.atlas} />
 
       <AtlasCountries />
       <AtlasShipping />

@@ -67,6 +67,7 @@ const en = {
     description: "Start at the port and explore how goods move between countries, companies and transport networks.",
     primaryCta: "Explore countries",
     secondaryCta: "Explore Supply Chain",
+    views: { label: "Port views", harbor: "Port", quay: "Crane", lift: "Spreader" },
     harborCaption: "Port schematic: container ship, quay cranes and yard",
     illustrationCaption: "Global network illustration · Nodes and links are schematic",
     globe: {
@@ -85,7 +86,7 @@ const en = {
       directory: "Browse the full country directory",
       oneProfile: "{count} profile",
       manyProfiles: "{count} profiles",
-      caption: "Transshipment schematic: vessels berth within the same terminal",
+      caption: "Transshipment schematic: two vessels in the same terminal area",
     },
     shipping: {
       quay: {
@@ -102,7 +103,7 @@ const en = {
       unit: "One standard 20-foot container equals 1 TEU.",
       library: "Browse the supply chain library",
     },
-    credit: "Original AI-assisted illustrations for JSTNEX. Port and equipment scenes are schematic.",
+    credit: "Original 3D models rendered in Blender for JSTNEX. Port and equipment scenes are schematic.",
   },
 
   snapshot: {

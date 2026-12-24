@@ -443,3 +443,5 @@ body:has(.interior-atlas) > footer .tracking-label {
 .interior-atlas :is(.interior-process-list, .segment-count) {
   font-variant-numeric: tabular-nums;
 }
+
+.interior-atlas .atlas-illustration img[src*="harbor"] { background: transparent; }

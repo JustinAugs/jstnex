@@ -66,6 +66,7 @@ const zh: Dictionary = {
     description: "从港口出发，了解货物怎样在国家、企业与运输网络之间流动。",
     primaryCta: "探索国家",
     secondaryCta: "探索供应链",
+    views: { label: "港口视角", harbor: "港区", quay: "岸桥", lift: "吊具" },
     harborCaption: "港区示意：集装箱船、岸桥与堆场",
     illustrationCaption: "全球供应网络示意图 · 节点及连线均为示意",
     globe: {
@@ -84,7 +85,7 @@ const zh: Dictionary = {
       directory: "查看完整国家目录",
       oneProfile: "{count} 个资料",
       manyProfiles: "{count} 个资料",
-      caption: "转运场景示意：不同船舶在同一港区靠泊",
+      caption: "转运场景示意：同一港区内的两艘货船",
     },
     shipping: {
       quay: {
@@ -101,7 +102,7 @@ const zh: Dictionary = {
       unit: "一个 20 英尺标准箱等于 1 TEU。",
       library: "浏览供应链知识库",
     },
-    credit: "JSTNEX 原创 AI 辅助插画。港口与设备为概念示意。",
+    credit: "JSTNEX 原创三维模型，使用 Blender 渲染。港口与设备为概念示意。",
   },
 
   snapshot: {

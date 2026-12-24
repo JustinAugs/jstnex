@@ -1,8 +1,20 @@
+import { useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import AtlasIllustration from "@/components/editorial/AtlasIllustration";
 
-export default function Hero({ content }: { content: Dictionary["hero"] }) {
+const views = ["harbor", "quay", "lift"] as const;
+
+export default function Hero({ content, atlas }: {
+  content: Dictionary["hero"];
+  atlas: Dictionary["atlas"];
+}) {
+  const [scene, setScene] = useState<(typeof views)[number]>("harbor");
+  const captions = {
+    harbor: content.harborCaption,
+    quay: atlas.shipping.quay.caption,
+    lift: atlas.shipping.lift.caption,
+  };
   return (
     <section className="container-page atlas-hero" aria-labelledby="atlas-heading">
       <div className="atlas-intro">
@@ -16,12 +28,25 @@ export default function Hero({ content }: { content: Dictionary["hero"] }) {
           <Link className="atlas-text-link" href="/supply-chain">{content.secondaryCta}</Link>
         </div>
       </div>
-      <AtlasIllustration
-        scene="harbor"
-        caption={content.harborCaption}
-        sizes="(max-width: 700px) 91vw, (max-width: 1520px) 52vw, 780px"
-        preload
-      />
+      <div className="port-study">
+        <div aria-live="polite" aria-atomic="true">
+          <AtlasIllustration
+            key={scene}
+            scene={scene}
+            caption={captions[scene]}
+            sizes="(max-width: 700px) 91vw, (max-width: 1520px) 52vw, 780px"
+            preload={scene === "harbor"}
+          />
+        </div>
+        <div className="port-views" role="group" aria-label={content.views.label}>
+          {views.map((view) => (
+            <button key={view} type="button" aria-pressed={view === scene}
+              onClick={() => setScene(view)}>
+              {content.views[view]}
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

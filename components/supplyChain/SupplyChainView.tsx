@@ -52,7 +52,7 @@ export default function SupplyChainView() {
             <p>{dict.atlas.shipping.handoffs}</p>
             <p>{dict.atlas.shipping.unit}</p>
           </div>
-          <AtlasIllustration scene="lift" caption={dict.atlas.shipping.lift.caption} sizes="(max-width: 720px) 90vw, 425px" />
+          <AtlasIllustration scene="lift-study" caption={dict.atlas.shipping.lift.caption} sizes="(max-width: 720px) 90vw, 425px" />
         </Section>
       </div>
       <Section className="interior-scor">

@@ -109,7 +109,7 @@ body :is(footer,.atlas-countries) a:focus-visible { outline-color:#ffab6d; }
   @keyframes measure { from {transform:scaleX(0)} }
 }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
-  .port-study img:hover, .freight-intro img:hover { transform:translateY(-5px) scale(1.025); }
+  .port-study figure:not(.working-port) img:hover, .freight-intro img:hover { transform:translateY(-5px) scale(1.025); }
   body .role-models button:is(:hover,:focus-visible) img { transform:translateY(-5px) scale(1.08); }
   .interior-country-grid > a:hover { transform:translateY(-4px); }
   body:not(:has(.tide-switch[data-paused=true])) .tide-wake { display:block; position:fixed; left:0; top:0; pointer-events:none; z-index:8; opacity:0; transition:transform .16s ease-out, opacity .38s; }
@@ -134,3 +134,56 @@ body .atlas-home .section-spacing .grid > a:is(:hover,:focus-visible) h3 {
   .atlas-route-model { transition:transform .42s var(--sail); }
   a:is(:hover,:focus-visible) .atlas-route-model { transform:translateY(-8px) scale(1.045); }
 }
+
+/* The crop and static render share one orthographic 1200 × 800 frame. */
+.harbor-stage { position:relative; }
+.harbor-stage canvas {
+  position:absolute; pointer-events:none;
+  left:38.33333333%; top:22.5%; width:21.66666667%; height:40%;
+}
+.port-study .atlas-illustration figcaption:not(.sr-only), .cycle-controls {
+  display:flex; justify-content:center; align-items:center; margin:.55rem auto;
+  min-height:44px;
+}
+.port-study .atlas-illustration figcaption.sr-only { margin:0; }
+.cycle-controls[hidden] { display:none; }
+.cycle-controls {
+  width:min(100%,24rem); gap:.7rem; padding:0 1rem 0 0; border-radius:3rem;
+  background:#f8fcff; color:var(--sound); font-size:.875rem; font-weight:600;
+}
+.cycle-controls button {
+  display:grid; place-items:center; width:44px; height:44px; flex:none;
+  border-radius:50%; background:var(--sound); color:white; cursor:pointer;
+}
+.cycle-controls button:hover { background:#285d97; }
+.cycle-controls input { min-width:0; width:100%; height:44px; accent-color:#bc4616; cursor:ew-resize; }
+.cycle-controls span { min-width:7.2rem; }
+html:lang(zh-CN) .cycle-controls span { min-width:5em; }
+body:has(.passage[data-mode="rail"]) > main { --water:#f6bd88; --shoal:#fff2e5; }
+body:has(.passage[data-mode="truck"]) > main { --water:#a4bff6; --shoal:#edf2ff; }
+html:lang(zh-CN) main :is(h1,h2) { letter-spacing:.005em; text-wrap:balance; }
+html:lang(zh-CN) .interior-atlas h1 { line-height:1.2; }
+html:lang(zh-CN) .atlas-home h2 { line-height:1.22; }
+html:lang(zh-CN) main p { line-height:1.72; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .harbor-stage { transition:transform .58s var(--sail); }
+  body:not(:has(.tide-switch[data-paused=true])) .harbor-stage {
+    transform:translate(var(--depth-x,0),var(--depth-y,0));
+  }
+  body:not(:has(.tide-switch[data-paused=true])) .harbor-stage:hover {
+    transform:translate(var(--depth-x,0),var(--depth-y,0)) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .passage[data-mode] svg { animation:coast-enter .62s var(--sail); }
+  @keyframes coast-enter { from { opacity:.5; transform:translateX(16px); } }
+  .passage[data-mode="plane"] .vessel { animation-duration:19s; animation-delay:-12s; }
+  .passage[data-mode="truck"] .vessel { animation-duration:24s; animation-delay:-15s; }
+  .passage[data-mode="rail"] .vessel { animation-duration:26s; animation-delay:-16s; }
+  .passage[data-mode="signal"] .vessel { animation-duration:18s; animation-delay:-13s; }
+}
+
+/* Keep keyboard targets clear of the sticky navigation, including WebKit. */
+main :is(button,input,summary,a,[tabindex="0"]) { scroll-margin-block-start:6rem; }
+.port-study .cycle-controls :focus-visible { outline:3px solid #174e8e; outline-offset:2px; }
+.port-study .cycle-controls input { border-radius:1rem; }

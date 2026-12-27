@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
+import PortCycle from "./PortCycle";
 import AtlasIllustration from "@/components/editorial/AtlasIllustration";
 
 const views = ["harbor", "quay", "lift"] as const;
@@ -29,15 +30,16 @@ export default function Hero({ content, atlas }: {
         </div>
       </div>
       <div className="port-study">
+        {scene === "harbor" ? <PortCycle caption={captions.harbor} /> : (
         <div aria-live="polite" aria-atomic="true">
           <AtlasIllustration
             key={scene}
             scene={scene}
             caption={captions[scene]}
             sizes="(max-width: 700px) 91vw, (max-width: 1520px) 52vw, 780px"
-            preload={scene === "harbor"}
           />
         </div>
+        )}
         <div className="port-views" role="group" aria-label={content.views.label}>
           {views.map((view) => (
             <button key={view} type="button" aria-pressed={view === scene}

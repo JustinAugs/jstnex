@@ -77,6 +77,18 @@ const zh: Dictionary = {
   },
 
   hero: {
+    cycle: {
+      lift: "从船起吊",
+      transfer: "移向岸边",
+      lower: "落到拖车",
+      release: "吊具分离",
+      pickup: "从车起吊",
+      return: "移向船舶",
+      stow: "放回甲板",
+      play: "继续播放",
+      pause: "暂停播放",
+      seek: "拖动查看装卸过程",
+    },
     titleTop: "看懂全球",
     titleBottom: "供应链",
     description: "从港口出发，了解货物怎样在国家、企业与运输网络之间流动。",

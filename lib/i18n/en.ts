@@ -78,6 +78,18 @@ const en = {
   },
 
   hero: {
+    cycle: {
+      lift: "Lift from ship",
+      transfer: "Move to quay",
+      lower: "Set on trailer",
+      release: "Release load",
+      pickup: "Lift from trailer",
+      return: "Move to ship",
+      stow: "Stow aboard",
+      play: "Resume motion",
+      pause: "Pause motion",
+      seek: "Scrub loading cycle",
+    },
     titleTop: "Read the",
     titleBottom: "supply network",
     description: "Start at the port and explore how goods move between countries, companies and transport networks.",

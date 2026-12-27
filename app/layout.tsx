@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./editorial-ui.css";
 import "./passage.css";
-import Passage from "@/components/layout/Passage";
+import Passage, { MotionProvider } from "@/components/layout/Passage";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
@@ -35,10 +35,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-screen flex-col">
         {/* LanguageProvider 包住整个站点：Navbar、页面、Footer 都能拿到当前语言 */}
         <LanguageProvider>
+          <MotionProvider>
           <Navbar />
           {/* flex-1 让主内容区撑开，把 Footer 顶到页面最底部 */}
           <main className="flex-1"><Passage />{children}</main>
           <Footer />
+          </MotionProvider>
         </LanguageProvider>
       </body>
     </html>

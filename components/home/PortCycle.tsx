@@ -14,6 +14,7 @@ export default function PortCycle({ caption }: { caption: string }) {
   const { paused, setPaused } = useMotion();
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [zoom, setZoom] = useState(false);
   const clock = useRef(0);
   const [frame, setFrame] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -73,10 +74,22 @@ export default function PortCycle({ caption }: { caption: string }) {
   const phase = frame < 31 ? cycle.lift : frame < 60 ? cycle.transfer : frame < 88 ? cycle.lower
     : frame < 108 ? cycle.release : frame < 138 ? cycle.pickup : frame < 167 ? cycle.return : cycle.stow;
   return <figure className="atlas-illustration working-port">
-    <div className="harbor-stage" ref={stage}>
+    <div className="port-window" data-closeup={zoom}>
+      <div className="harbor-stage" ref={stage}>
       <Image src={source + "harbor-cycle.webp"} unoptimized preload alt="" width={1200} height={800}
         onLoad={() => setPoster(true)} />
       <canvas width={260} height={320} ref={canvas} hidden={!ready} aria-hidden="true" />
+      </div>
+      <button className="port-zoom" type="button" aria-pressed={zoom} aria-label={zoom ? cycle.wide : cycle.zoom}
+        onClick={() => setZoom(!zoom)}>
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"
+          fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="10" cy="10" r="7.5"/>
+          <path d="M16 16 22 22 M7 10H13"/>
+          {!zoom && <path d="M10 7V13"/>}
+        </svg>
+        <span>{zoom ? cycle.wide : cycle.zoom}</span>
+      </button>
     </div>
     <figcaption className={ready ? "sr-only" : undefined}>{caption}</figcaption>
     <div className="cycle-controls" hidden={!ready}>

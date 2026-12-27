@@ -113,8 +113,8 @@ body :is(footer,.atlas-countries) a:focus-visible { outline-color:#ffab6d; }
   body .role-models button:is(:hover,:focus-visible) img { transform:translateY(-5px) scale(1.08); }
   .interior-country-grid > a:hover { transform:translateY(-4px); }
   body:not(:has(.tide-switch[data-paused=true])) .tide-wake { display:block; position:fixed; left:0; top:0; pointer-events:none; z-index:8; opacity:0; transition:transform .16s ease-out, opacity .38s; }
-  .tide-wake i { position:absolute; inset:-24px; border:2px solid #4382cb55; border-radius:50%; }
-  .tide-wake i + i { inset:-38px; border-color:#4382cb27; }
+  .tide-wake i { position:absolute; inset:-17px; border:2px solid #4382cb45; border-radius:50%; }
+  .tide-wake i + i { inset:-28px; border-color:#4382cb27; }
 
 }
 @media(prefers-reduced-motion:reduce) {
@@ -170,7 +170,7 @@ html:lang(zh-CN) main p { line-height:1.72; }
   body:not(:has(.tide-switch[data-paused=true])) .harbor-stage {
     transform:translate(var(--depth-x,0),var(--depth-y,0));
   }
-  body:not(:has(.tide-switch[data-paused=true])) .harbor-stage:hover {
+  body:not(:has(.tide-switch[data-paused=true])) .port-window[data-closeup=false] .harbor-stage:hover {
     transform:translate(var(--depth-x,0),var(--depth-y,0)) scale(1.04);
   }
 }
@@ -187,3 +187,73 @@ html:lang(zh-CN) main p { line-height:1.72; }
 main :is(button,input,summary,a,[tabindex="0"]) { scroll-margin-block-start:6rem; }
 .port-study .cycle-controls :focus-visible { outline:3px solid #174e8e; outline-offset:2px; }
 .port-study .cycle-controls input { border-radius:1rem; }
+
+/* Keep the still port and the animated region on one camera plane. */
+.port-window { position:relative; overflow:hidden; border-radius:2rem; }
+.port-zoom {
+  display:inline-flex; align-items:center; gap:.44rem; position:absolute;
+  bottom:.75rem; left:.75rem; min-height:44px; padding:.5rem 1rem;
+  background:var(--sound); border-radius:2rem; color:white; font-size:.9rem;
+  font-weight:600; cursor:pointer;
+}
+.port-zoom:is(:hover,:focus-visible) { background:#275a91; }
+body main .port-window[data-closeup=true] .harbor-stage {
+  transform:scale(2.05); transform-origin:50% 37%;
+}
+body main .port-window[data-closeup=true] { background:#d3e8fb; }
+body .port-study .port-views, body .port-study .cycle-controls {
+  width:min(100%,24rem); margin-inline:auto;
+}
+body .port-study .port-views button { flex:1 1 0; padding-inline:.45rem; }
+body .port-study .cycle-controls { margin-block:.8rem .45rem; }
+body .working-port figcaption:not(.sr-only) { margin-block:.8rem .45rem; }
+body .port-study .port-views { padding:4px; }
+body .port-study .port-views button:hover:not([aria-pressed=true]) { background:#e4effb; }
+body .atlas-deck { text-wrap:pretty; }
+body .interior-atlas :is(h1,h2,h3) { text-wrap:balance; }
+body .interior-atlas :is(p,dd) { text-wrap:pretty; }
+body .interior-companies h1 { max-width:19ch; }
+html:lang(zh-CN) body .interior-companies h1 { max-width:none; }
+body .interior-atlas .tracking-label { letter-spacing:normal; text-transform:none; }
+body .interior-atlas :is(.interior-country-grid > a,.interior-company-list > div,.interior-process) {
+  border-radius:1.3rem; border-color:transparent;
+}
+body .interior-atlas :is(.interior-country-grid > a,.interior-company-list > div):is(:hover,:focus-within) {
+  border-color:#8faacd;
+}
+body .interior-atlas .interior-country-grid h3 { color:var(--sound); }
+body .interior-atlas .role-models button { border-radius:1.3rem; }
+body .interior-atlas .role-models button[aria-pressed=true] { background:var(--sound); }
+body .interior-atlas .segmented-control { border-radius:1.3rem; padding:.35rem; }
+body .interior-atlas .segmented-control button { border-radius:1rem; }
+body:has(main) > header nav li a { font-size:.93rem; color:#33445e; font-weight:500; }
+body:has(main) > header nav li a[aria-current] { color:var(--sound); font-weight:650; }
+body > header nav li a::after { height:3px; transform-origin:center; }
+body > header .jetty-brand { letter-spacing:.06em; gap:.27em; }
+body > header .jetty-brand svg { width:1.95em; }
+body .tide-switch { width:44px; height:44px; }
+@media(max-width:380px) {
+  body:has(main) > header[class] nav > div { gap:.25rem; }
+  body > header .jetty-brand { font-size:1rem; }
+  body .port-zoom { bottom:.35rem; left:.35rem; font-size:.81rem; padding:.3rem .7rem; }
+}
+@media(max-width:760px) {
+  main:has(.interior-atlas) .passage { opacity:.32; height:19rem; }
+  main:has(.interior-atlas) .passage svg { margin-left:-22%; width:140%; }
+  body .port-window { border-radius:1.35rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .port-window .harbor-stage { transition:transform .53s var(--sail); }
+  .port-zoom, .cycle-controls button { transition:background-color .18s ease,transform .2s var(--sail); }
+  .port-zoom:active, .cycle-controls button:active { transform:scale(.96); }
+
+}
+
+.working-port { container-type:inline-size; }
+@container (max-width: 38rem) {
+  .port-window .port-zoom { inset:.6rem auto auto .6rem; }
+  .port-window[data-closeup=true] .port-zoom {
+    inset:.6rem .6rem auto auto; width:44px; height:44px; padding:0; justify-content:center;
+  }
+  .port-window[data-closeup=true] .port-zoom span { display:none; }
+}

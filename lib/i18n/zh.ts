@@ -78,6 +78,8 @@ const zh: Dictionary = {
 
   hero: {
     cycle: {
+      zoom: "装卸特写",
+      wide: "港区全景",
       lift: "从船起吊",
       transfer: "移向岸边",
       lower: "落到拖车",

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import RouteArt, { lanes } from "./RouteArt";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "../providers/LanguageProvider";
 
@@ -31,13 +32,14 @@ export function MotionSwitch() {
 }
 
 const shore = "M1440 -80 C1240 170 975 -52 758 101 S654 446 455 552 S122 509 -80 720";
-const course = "M-90 710 C180 535 460 804 598 470 S800 64 1050 93 S1350 120 1540 -30";
+const seaLane = "M-90 710 C180 535 460 804 598 470 S800 64 1050 93 S1350 120 1540 -30";
 
 export default function Passage() {
   const route = usePathname();
   const home = route === "/";
   const mode = route === "/companies" ? "truck" : route === "/global" ? "plane"
-    : route === "/tools" ? "rail" : route === "/analytics" ? "signal" : "ship";
+    : route === "/tools" ? "rail" : route === "/analytics" ? "signal" : route === "/supply-chain" ? "quay" : "port";
+  const course = home ? seaLane : lanes[mode];
   const wake = useRef<HTMLDivElement>(null);
   const sea = useRef<HTMLDivElement>(null);
 
@@ -54,7 +56,8 @@ export default function Passage() {
       frame = requestAnimationFrame(() => {
         frame = 0;
         node.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
-        node.style.opacity = "1";
+        const overControl = e.target instanceof Element && e.target.closest("a,button,input,summary,select,textarea,[role=button]");
+        node.style.opacity = overControl ? "0" : "1";
         clearTimeout(timer);
         timer = window.setTimeout(hide, 620);
         if (scrollY < field.offsetHeight) {
@@ -87,7 +90,8 @@ export default function Passage() {
 
   return <>
     <div className="passage" data-mode={mode} ref={sea} aria-hidden="true">
-      <svg key={route} viewBox="0 0 1440 740" preserveAspectRatio="none" width="100%" height="100%" fill="none">
+      <svg key={route} viewBox={home ? "0 0 1440 740" : "0 0 1440 520"} preserveAspectRatio="none" width="100%" height="100%" fill="none">
+        {home ? <>
         <path d={shore+" H1500 V-80 Z"} fill="var(--shoal)"/>
         <g className="shelf">
           {[42,90,151,235,345].map((x,i) =>
@@ -98,7 +102,8 @@ export default function Passage() {
             <path key={i} d="M0 0h16m5 0h4m-26 6h7" stroke="white" strokeWidth="2" strokeLinecap="round"
               transform={`translate(${735+i*277%710} ${139+i*89%585})`} opacity=".7"/>)}
         </g>
-        <g transform={home ? undefined : "translate(679 -8) scale(.55 .7)"}>
+        </> : <RouteArt mode={mode} />}
+        <g>
         <path d={course} stroke="var(--route)" strokeDasharray="5 9" strokeWidth="2" strokeLinecap="round"/>
         <g className="vessel" style={{offsetPath:`path("${course}")`}}>
           {mode === "plane" ? (
@@ -129,11 +134,10 @@ export default function Passage() {
           <path stroke="#8bb0e2" strokeWidth="10" d="M-4 0H4"/>
           </g>}
         </g>
-        <g transform="translate(1243 101)" fill="#f56a26">
+        {home && <g transform="translate(1243 101)" fill="#f56a26">
           <circle className="beacon" r="12"/><circle r="6" stroke="white" strokeWidth="3"/>
+        </g>}
         </g>
-        </g>
-        {!home && <path d="M0 633 Q315 679 780 586 T1440 482 V740 H0Z" fill="var(--ground)"/>}
       </svg>
     </div>
     <div className="tide-wake" ref={wake} aria-hidden="true"><i/><i/></div>

@@ -79,6 +79,8 @@ const en = {
 
   hero: {
     cycle: {
+      zoom: "See close-up",
+      wide: "Full port",
       lift: "Lift from ship",
       transfer: "Move to quay",
       lower: "Set on trailer",

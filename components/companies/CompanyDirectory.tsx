@@ -23,6 +23,7 @@
 import { useState } from "react";
 
 import Section from "@/components/ui/Section";
+import Image from "next/image";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { EmptyState } from "@/components/ui/StateBlock";
 import CompanyCard from "@/components/cards/CompanyCard";
@@ -45,6 +46,12 @@ import type { Company, IndustryId, SupplyChainRoleId, Region } from "@/lib/data"
 
 /* 筛选状态的一种特殊值：不筛选，显示全部 */
 const ALL = "all";
+
+const roleScene: Record<SupplyChainRoleId, string> = {
+  "brand-integrator": "pallet", manufacturer: "factory-shed", supplier: "parts",
+  "logistics-provider": "truck", retailer: "rack", "technology-provider": "chip",
+  "raw-material-energy": "energy",
+};
 
 export default function CompanyDirectory() {
   const { language, dict } = useLanguage();
@@ -140,6 +147,20 @@ export default function CompanyDirectory() {
         headingLevel="h1"
       />
 
+      <div className="role-heading">
+        <h2>{dict.workshop.roles}</h2>
+        <p>{dict.workshop.hint}</p>
+      </div>
+      <div className="role-models" role="group" aria-label={dict.workshop.roles}>
+        {COMPANY_ROLES.map(id => (
+          <button key={id} type="button" aria-pressed={id === role}
+            onClick={() => setRole(id === role ? ALL : id)}>
+            <Image src={`/images/atlas-workshop/${roleScene[id]}.webp`} alt=""
+              width={840} height={560} sizes="(max-width: 560px) 125px, 150px" />
+            <span>{roleLabel(id)}</span>
+          </button>
+        ))}
+      </div>
       <div className="interior-company-search mt-6">
         <CompanyFilters
         search={search}
@@ -186,6 +207,7 @@ export default function CompanyDirectory() {
           {visible.map((company) => (
             <CompanyCard
               detailsLabel={dict.review.details}
+              scene={roleScene[company.role]}
               key={company.id}
               name={pick(company.name, language)}
               industry={dict.companies.industries[company.industry]}

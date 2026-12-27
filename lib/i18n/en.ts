@@ -8,6 +8,22 @@
   少写一个字段就会报错，不用担心漏翻。
 */
 const en = {
+  workshop: {
+    inputs: "View baseline inputs",
+    roles: "Explore by role",
+    hint: "Select a model to filter companies. Select it again to clear the role.",
+    save: "Save for comparison",
+    remove: "Remove baseline",
+    baseline: "Baseline",
+    current: "Current",
+    compare: "Change an input and calculate again to compare.",
+    eoq: "Order size",
+    safetyStock: "Reserve stock",
+    reorderPoint: "Reorder threshold",
+    inventoryTurnover: "Inventory turns",
+    select: "Select a year on the chart",
+    export: "Export value",
+  },
   analytics: {
     mapNote: "City points locate economy profiles on two views. Coverage comes from the published dataset.",
     world: "Americas, Europe and South Asia",

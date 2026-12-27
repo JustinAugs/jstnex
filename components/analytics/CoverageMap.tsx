@@ -10,7 +10,11 @@ import mapData from "./coverage-map-data.json";
 
 const panels = ["world", "eastAsia"] as const;
 
-export default function CoverageMap({ coverage }: { coverage: AnalyticsSnapshot["coverage"] }) {
+export default function CoverageMap({ coverage, year, amountFor }: {
+  coverage: AnalyticsSnapshot["coverage"];
+  year: string;
+  amountFor: (code: string) => string;
+}) {
   const { dict, language } = useLanguage();
   const t = dict.analytics;
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
@@ -23,8 +27,8 @@ export default function CoverageMap({ coverage }: { coverage: AnalyticsSnapshot[
     <div className="coverage-map">
       <p>{t.mapNote}</p>
       <ul className="coverage-map-legend">
-        <li><span data-covered="true" aria-hidden="true" />{t.covered}</li>
-        <li><span data-covered="false" aria-hidden="true" />{t.directoryOnly}</li>
+        <li><span data-covered="true" aria-hidden="true" />{t.covered} <strong>{coverage.filter(item => item.status === "covered").length}</strong></li>
+        <li><span data-covered="false" aria-hidden="true" />{t.directoryOnly} <strong>{coverage.filter(item => item.status === "directoryOnly").length}</strong></li>
       </ul>
       <div className="coverage-map-panels">
         {panels.map((panel) => {
@@ -59,6 +63,9 @@ export default function CoverageMap({ coverage }: { coverage: AnalyticsSnapshot[
       <div className="coverage-map-selection" aria-live="polite">
         {selected ? <>
           <p>{pick(selected.name, language)} · {statusLabel(selected.status)}</p>
+          {selected.status === "covered" && year && (
+            <strong className="map-amount">{year} · {dict.workshop.export} · {amountFor(selected.code)}</strong>
+          )}
           <Link className="analytics-link" href={`/global/${selected.code.toLowerCase()}`}>{t.mapOpen}</Link>
         </> : <p>{t.mapPrompt}</p>}
       </div>

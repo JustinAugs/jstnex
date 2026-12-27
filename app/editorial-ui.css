@@ -531,3 +531,64 @@ body:has(.interior-atlas) > footer .tracking-label {
   .lift-stage span { width: 1.5rem; height: 1.5rem; font-size: .75rem; }
   .part-note { min-height: 0; }
 }
+
+/* H06.D role gallery and comparison workspace */
+.interior-companies, .interior-tools {
+  --color-deep:#263e65;
+  --atlas-ink:#1f2f48;
+  --atlas-muted:#515b6f;
+  --atlas-line:#d6dce6;
+  --atlas-field:#edf1f8;
+  --editorial-paper:#e8ecf3;
+}
+.role-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:.3rem 1.2rem; margin-block:2rem .85rem; }
+.role-heading h2 { font-size:1.15rem; font-weight:650; }
+.role-heading p { color:var(--atlas-muted); font-size:.9rem; }
+.role-models { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.5rem; }
+.role-models button {
+  display:flex;align-items:center;flex-direction:column;gap:.35rem;
+  padding:.65rem .24rem .9rem; border:1px solid transparent; border-radius:1.15rem;
+  background:#eaeef5; color:var(--atlas-ink); font-size:.9rem; font-weight:550;
+  line-height:1.35; cursor:pointer; overflow-wrap:anywhere;
+}
+.role-models button:hover { background:#dee6f1; }
+.role-models button[aria-pressed="true"] { background:#263e65; color:white; }
+.role-models img { width:100%; max-width:9rem; filter:drop-shadow(0 5px 5px #1e304125); }
+.interior-company-search { max-width:none; }
+.interior-company-list { align-items:start; }
+.interior-company-list > div { border-radius:1.15rem; }
+.interior-company-list > div:has(details[open]) { box-shadow:0 10px 30px #1d37540f; border-color:#879aba; }
+.company-scene { width:min(100%,13.75rem); margin:.9rem auto 0; }
+@media(max-width:920px) {
+  .role-models { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:560px) {
+  .role-models { display:flex; overflow-x:auto; scroll-snap-type:x proximity; padding:.45rem; margin:-.45rem; }
+  .role-models button { flex:0 0 7rem; scroll-snap-align:center; }
+}
+.interior-tools .segmented-control button { flex:1 1 10rem; text-align:center; }
+.interior-tools .calculator-panel { border-radius:1.35rem; }
+.interior-tools .calculator-formula { background:#f1f3f8; padding:1rem 1.25rem; overflow-wrap:anywhere; }
+.result-workspace { border-radius:1.2rem; background:#ebeff7; overflow-wrap:anywhere; min-width:0; }
+.result-art { display:flex;align-items:center;justify-content:space-between; padding:.8rem 1.4rem 0; }
+.result-art span { font-weight:650; color:var(--color-deep); font-size:1.1rem; }
+.result-art img { width:min(48%,10rem); filter:drop-shadow(0 7px 6px #16294220); }
+.result-workspace .calculator-result { background:transparent; min-block-size:0; padding-top:.6rem; }
+.calculator-value { font-weight:650; color:var(--atlas-ink); }
+.result-compare { padding:1rem 1.4rem .2rem; border-top:1px solid #d0d7e4; display:grid; gap:.8rem; font-size:.88rem; }
+.result-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.35rem; font-variant-numeric:tabular-nums; }
+.result-track { margin-top:.35rem; background:#d9e0eb; height:.55rem; border-radius:1rem; }
+.result-track div { background:#4a6287; height:100%; border-radius:inherit; }
+.result-compare > div:nth-child(2) .result-track div { background:#c55526; }
+.baseline-toggle { margin:.4rem 1.4rem 1rem; color:var(--color-deep); font-weight:600; min-height:44px; text-decoration:underline; text-underline-offset:.25em; cursor:pointer; }
+@media(prefers-reduced-motion:no-preference) {
+  .role-models img { transition: transform .2s ease; }
+  .role-models button:is(:hover,:focus-visible) img { transform:translateY(-3px); }
+}
+
+.baseline-inputs { margin:.75rem 1.4rem 0; font-size:.88rem; color:#30486b; }
+.baseline-inputs summary { cursor:pointer; padding-block:.5rem; }
+.baseline-inputs dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.25rem; padding-block:.25rem; }
+.baseline-inputs dd { font-weight:600; font-variant-numeric:tabular-nums; }
+.interior-tools .calculator-panel button[type="submit"] { background:#263e65; border-radius:1.5rem; padding-inline:1.4rem; }
+.interior-tools .calculator-panel button[type="submit"]:hover { background:#192d51; }

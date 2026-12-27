@@ -41,7 +41,8 @@ export default function AnalyticsView({ snapshot }: { snapshot: AnalyticsSnapsho
           <div className="analytics-plot">
             <figure aria-labelledby="analytics-chart-caption">
               <figcaption id="analytics-chart-caption">{t.chartUnit}</figcaption>
-              <ExportChart economies={economies} years={years} selectedYear={selected} locale={locale} />
+              <ExportChart economies={economies} years={years} selectedYear={selected} locale={locale}
+                onSelect={setYear} label={dict.workshop.select} />
               <ul className="analytics-legend">
                 {economies.map(({ code, name }, index) => <li key={code}>
                   <span aria-hidden="true" className={index === 0 ? "legend-a" : "legend-b"} />
@@ -108,7 +109,10 @@ export default function AnalyticsView({ snapshot }: { snapshot: AnalyticsSnapsho
 
       <section id="coverage-map" className="analytics-coverage" aria-labelledby="analytics-coverage-title">
         <h2 id="analytics-coverage-title">{t.coverage}</h2>
-        <CoverageMap coverage={coverage} />
+        <CoverageMap coverage={coverage} year={year} amountFor={code => {
+          const value = economies.find(economy => economy.code === code)?.values[selected];
+          return value == null ? meta.missing : valueText(value) + " USD";
+        }} />
         <p>{t.outside}</p>
         <ul className="analytics-directory">{coverage.map(({ code, name, status }) => <li key={code}>
           <Link className="analytics-link" href={`/global/${code.toLowerCase()}`}>{pick(name, language)}</Link>

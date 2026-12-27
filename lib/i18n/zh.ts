@@ -7,6 +7,22 @@
 import type { Dictionary } from "./index";
 
 const zh: Dictionary = {
+  workshop: {
+    inputs: "查看基准参数",
+    roles: "按供应链角色浏览",
+    hint: "选择模型筛选企业，再次选择可取消该角色。",
+    save: "保留结果作对比",
+    remove: "移除基准",
+    baseline: "基准",
+    current: "本次",
+    compare: "修改输入并重新计算，即可比较两次结果。",
+    eoq: "单次订货量",
+    safetyStock: "缓冲库存",
+    reorderPoint: "补货触发点",
+    inventoryTurnover: "库存周转次数",
+    select: "在图中选择年份",
+    export: "出口额",
+  },
   analytics: {
     mapNote: "城市点位用于定位经济体档案，两幅地图分区展示；指标覆盖以发布数据为准。",
     world: "美洲、欧洲与南亚",

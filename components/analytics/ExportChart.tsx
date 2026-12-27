@@ -9,12 +9,14 @@ const BOTTOM = 30;
 const TRILLION = 1e12;
 
 export default function ExportChart({
-  economies, years, selectedYear, locale,
+  economies, years, selectedYear, locale, onSelect, label,
 }: {
   economies: AnalyticsSnapshot["economies"];
   years: string[];
   selectedYear: number;
   locale: string;
+  onSelect: (year: string) => void;
+  label: string;
 }) {
   // Binary floats are used only to position the chart marks. Tables use the source strings.
   const values = economies.map((economy) => economy.values.map((value) => value === null ? null : Number(value) / TRILLION));
@@ -30,6 +32,7 @@ export default function ExportChart({
   const y = (value: number) => TOP + HEIGHT - TOP - BOTTOM - (HEIGHT - TOP - BOTTOM) * (value / ceiling);
 
   return (
+    <div className="chart-interactive">
     <svg className="export-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
       <line className="export-chart-selected" x1={x(selectedYear)} x2={x(selectedYear)} y1={TOP} y2={y(0)} />
       {[0, 1, 2, 3, 4].map((index) => {
@@ -40,7 +43,7 @@ export default function ExportChart({
         </g>;
       })}
       {years.map((year, index) => (
-        <text key={year} x={x(index)} y={HEIGHT - 7} textAnchor="middle"
+        <text key={year} x={x(index)} y={HEIGHT - 5} textAnchor={index === years.length - 1 && index > 0 ? "end" : "middle"}
           className={index === selectedYear ? "export-chart-current" : undefined}>{year}</text>
       ))}
       {values.map((series, seriesIndex) => (
@@ -48,12 +51,13 @@ export default function ExportChart({
           {series.map((value, index) => {
             if (value === null || !Number.isFinite(value)) return null;
             const previous = series[index - 1];
-            const radius = index === selectedYear ? 4.8 : 3.4;
+            const radius = index === selectedYear ? 5.5 : 3.8;
             return <g key={years[index]}>
               {previous != null && Number.isFinite(previous) && (
                 <line className="export-series-line" x1={x(index - 1)} x2={x(index)}
                   y1={y(previous)} y2={y(value)} />
               )}
+              {index === selectedYear && <circle cx={x(index)} cy={y(value)} r="11" fill="currentColor" opacity=".14" />}
               {seriesIndex === 0
                 ? <circle className="export-series-point" cx={x(index)} cy={y(value)} r={radius} />
                 : <rect className="export-series-point" x={x(index) - radius} y={y(value) - radius}
@@ -63,5 +67,13 @@ export default function ExportChart({
         </g>
       ))}
     </svg>
+    <div className="year-targets" role="group" aria-label={label}>
+      {years.map((year, i) => (
+        <button key={year} type="button" aria-label={label + " " + year}
+          aria-pressed={selectedYear === i} onClick={() => onSelect(year)}
+          style={{ left: x(i) / WIDTH * 100 + "%" }} />
+      ))}
+    </div>
+    </div>
   );
 }

@@ -18,6 +18,7 @@
   useState 重新按 defaultValue 初始化。不需要 useEffect 手动清理。
 */
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 
 import { Card } from "@/components/ui/Card";
@@ -112,6 +113,12 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
   >({});
   const [result, setResult] = useState<CalcResult | null>(null);
 
+  const [saved, setSaved] = useState<{ value: number; inputs: Record<string, string> } | null>(null);
+  const baseline = saved?.value ?? null;
+  const current = result?.status === "ok" ? result.value : null;
+  const upper = Math.max(baseline ?? 0, current ?? 0);
+  const labels = dict.workshop;
+  const scene = { eoq: "pallet", safetyStock: "rack", reorderPoint: "truck", inventoryTurnover: "factory-shed" }[formula.id];
   const [feedbackCount, setFeedbackCount] = useState(0);
 
   function showResult(next: CalcResult, event: FormEvent<HTMLFormElement>) {
@@ -137,6 +144,7 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
   }
 
   function handleReset() {
+    setSaved(null);
     setValues(createInitialValues(formula));
     setFieldErrors({});
     setResult(null);
@@ -344,53 +352,92 @@ export default function Calculator({ calculator, formula }: CalculatorProps) {
         </div>
       </form>
 
-      {/* ---------- 结果 ---------- */}
-      <div
-        className="calculator-result p-5 sm:p-6"
-        aria-live="polite"
-      >
-        {result === null ? (
-          <p className="text-small text-mist">{dict.tools.enterValues}</p>
-        ) : result.status === "ok" ? (
-          <div className="calculator-success">
-            <p className="text-caption text-mist">
-              {dict.tools.exactValue}
-              <span key={feedbackCount} aria-hidden="true" className={feedbackCount ? "result-flash" : ""} />
-            </p>
-            <p className="calculator-value mt-1 text-h2 text-ink tabular-nums">
-              {formatNumber(result.value, language)}{" "}
-              <span className="ml-2 text-small text-mist">
-                {formula.resultUnit}
-              </span>
-            </p>
+      <div className="result-workspace">
+        <div className="result-art">
+          <span>{labels[formula.id]}</span>
+          <Image src={`/images/atlas-workshop/${scene}.webp`} width={840} height={560} alt="" sizes="160px" />
+        </div>
+        <div
+          className="calculator-result p-5 sm:p-6"
+          aria-live="polite"
+        >
+          {result === null ? (
+            <p className="text-small text-mist">{dict.tools.enterValues}</p>
+          ) : result.status === "ok" ? (
+            <div className="calculator-success">
+              <p className="text-caption text-mist">
+                {dict.tools.exactValue}
+                <span key={feedbackCount} aria-hidden="true" className={feedbackCount ? "result-flash" : ""} />
+              </p>
+              <p className="calculator-value mt-1 text-h2 text-ink tabular-nums">
+                {formatNumber(result.value, language)}{" "}
+                <span className="ml-2 text-small text-mist">
+                  {formula.resultUnit}
+                </span>
+              </p>
 
-            {result.integerReference !== null ? (
-              <div className="mt-4">
-                <p className="text-caption text-mist">
-                  {dict.tools.integerReference}
-                </p>
-                <p className="mt-1 text-h3 text-ink">
-                  {formatInteger(result.integerReference, language)}{" "}
-                  <span className="ml-2 text-small text-mist">
-                    {formula.resultUnit}
-                  </span>
-                </p>
-                <p className="mt-2 text-caption text-mist">
-                  {dict.tools.integerReferenceNote}
-                </p>
+              {result.integerReference !== null ? (
+                <div className="mt-4">
+                  <p className="text-caption text-mist">
+                    {dict.tools.integerReference}
+                  </p>
+                  <p className="mt-1 text-h3 text-ink">
+                    {formatInteger(result.integerReference, language)}{" "}
+                    <span className="ml-2 text-small text-mist">
+                      {formula.resultUnit}
+                    </span>
+                  </p>
+                  <p className="mt-2 text-caption text-mist">
+                    {dict.tools.integerReferenceNote}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <p role="alert" className="text-small text-ink">
+              {result.status === "invalid"
+                ? (dict.tools.reasons[result.reason] ??
+                  dict.tools.reasons.resultNotFinite)
+                : dict.tools.reasons.resultNotFinite}
+            </p>
+          )}
+        </div>
+
+        {baseline !== null && (
+          <div className="result-compare" role="status">
+            {([baseline, current] as const).map((value, i) => value === null ? null : (
+              <div key={i}>
+                <div className="result-row"><span>{i ? labels.current : labels.baseline}</span>
+                  <strong>{formatNumber(value, language)} {formula.resultUnit}</strong>
+                </div>
+                <div className="result-track" aria-hidden="true">
+                  <div style={{ width: (upper ? value / upper : 0) * 100 + "%" }} />
+                </div>
               </div>
-            ) : null}
+            ))}
+            {current === null && <p>{labels.compare}</p>}
           </div>
-        ) : (
-          <p role="alert" className="text-small text-ink">
-            {result.status === "invalid"
-              ? (dict.tools.reasons[result.reason] ??
-                dict.tools.reasons.resultNotFinite)
-              : dict.tools.reasons.resultNotFinite}
-          </p>
+        )}
+        {saved && (
+          <details className="baseline-inputs">
+            <summary>{labels.inputs}</summary>
+            <dl>
+              {formula.variables.map(variable => (
+                <div key={variable.key}>
+                  <dt>{pick(variable.label, language)}</dt>
+                  <dd>{saved.inputs[variable.key]} {variable.unit !== "—" && variable.unit}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
+        {(baseline !== null || current !== null) && (
+          <button className="baseline-toggle" type="button"
+            onClick={() => setSaved(!saved && current !== null ? { value: current, inputs: values } : null)}>
+            {baseline === null ? labels.save : labels.remove}
+          </button>
         )}
       </div>
-
       </div>
 
       {/* ---------- 假设说明 ---------- */}

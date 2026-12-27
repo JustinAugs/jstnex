@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Provenance } from "@/lib/data/provenance";
 import SourceField from "../ui/SourceField";
 import { Card, CardLink } from "../ui/Card";
@@ -47,6 +48,7 @@ type CompanyCardProps = {
   /* 可选。传了整张卡变成链接（首页用它跳 /companies）；不传就是静态卡片。 */
   href?: string;
   detailsLabel?: string;
+  scene?: string;
 };
 
 export default function CompanyCard({
@@ -63,6 +65,7 @@ export default function CompanyCard({
   provenance,
   href,
   detailsLabel,
+  scene,
 }: CompanyCardProps) {
   const content = (
     <>
@@ -80,6 +83,8 @@ export default function CompanyCard({
       <p className="mt-3 text-small text-mist">{country} · {region}</p>
       {!href && <details className="atlas-disclosure mt-5">
       <summary className="cursor-pointer text-small font-medium text-deep">{detailsLabel}</summary>
+      {scene && <Image className="company-scene" src={`/images/atlas-workshop/${scene}.webp`}
+        width={840} height={560} alt="" sizes="220px" />}
       <dl className="@container mt-4">
         <Field label={labels.location}>
           {country} · {region}

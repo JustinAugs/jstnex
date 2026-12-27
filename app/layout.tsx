@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./editorial-ui.css";
+import "./passage.css";
+import Passage from "@/components/layout/Passage";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
@@ -24,7 +26,7 @@ export const metadata: Metadata = buildMetadata();
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0A0A0A",
+  themeColor: "#f7f8f6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -35,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <LanguageProvider>
           <Navbar />
           {/* flex-1 让主内容区撑开，把 Footer 顶到页面最底部 */}
-          <main className="flex-1">{children}</main>
+          <main className="flex-1"><Passage />{children}</main>
           <Footer />
         </LanguageProvider>
       </body>

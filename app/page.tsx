@@ -41,7 +41,7 @@ export default function Home() {
         observer.unobserve(entry.target);
       }
     });
-    home.current?.querySelectorAll("h2, .atlas-spread figure, .atlas-shipping-scenes figure")
+    home.current?.querySelectorAll("h2, .atlas-spread figure, .atlas-shipping-scenes figure, .section-spacing .grid > *, .atlas-region-index")
       .forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);

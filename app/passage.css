@@ -1,0 +1,136 @@
+/* Water and land share one continuous chart. The content remains in normal flow. */
+body {
+  --sound: #162f55;
+  --paper: #f7f8f6;
+  --shoal: #e2effb;
+  --water: #96c7f3;
+  --route: #497caf;
+  --cargo: #ed6225;
+  --sail: cubic-bezier(.2,.75,.25,1);
+}
+body > main { position:relative; isolation:isolate; background:var(--paper); }
+body > main:has(.interior-atlas) { --ground:#eff4fa; background:var(--ground); }
+body > main .atlas-home { background:transparent; --atlas-ink:var(--sound); --atlas-dark:#18365c; --atlas-muted:#364c66; --atlas-field:#e4effa; }
+body > main:has(.interior-tools, .interior-knowledge) { --shoal:#ffede1; --water:#ffbe8a; --route:#bd7547; --ground:#faf8f5; background:var(--ground); }
+body > main:has(.interior-companies) { --shoal:#e7edff; --water:#a1bbf2; }
+body > main:has(.analytics-page) { --water:#bbd8fa; }
+body > main .interior-atlas { --atlas-ink:var(--sound); --atlas-muted:#354961; --atlas-card:#fff; --atlas-paper:transparent; }
+.passage { position:absolute; z-index:-1; inset:0 0 auto; height:min(100%,clamp(34rem,48vw,48rem)); overflow:hidden; pointer-events:none; }
+.passage svg { display:block; }
+main:has(.atlas-home) .passage { height:calc(var(--cover, 52vw) + clamp(2rem,5vw,5rem)); }
+main:has(.interior-atlas) .passage { height:min(100%,32rem); opacity:.72; }
+.passage .shelf { transform:translateX(var(--drift,0px)); transition:transform .8s var(--sail); }
+.vessel { offset-distance:32%; }
+.beacon { opacity:.25; }
+body:has(main) > header[class] { background:var(--paper); border:none; }
+body:has(main) > header[class] nav { gap:.5rem; }
+body:has(main) > header[class] nav > div { gap:clamp(.5rem,1.5vw,1.5rem); }
+body:has(main) > header[class] nav ul { gap:clamp(.65rem,1.7vw,2rem); }
+body:has(main) > header[class] nav li a {
+  display:inline-flex; align-items:center; min-height:42px; position:relative;
+  color:#354961; font-size:1rem; font-weight:550; letter-spacing:normal; text-transform:none;
+}
+body > header nav li a::after {
+  content:""; position:absolute; inset:auto 0 1px; background:var(--cargo);
+  height:4px; border-radius:2rem; transform:scaleX(0); transform-origin:left;
+}
+body > header nav li a:is([aria-current],:hover,:focus-visible)::after { transform:scaleX(1); }
+.jetty-brand { display:inline-flex; align-items:center; gap:.38em; font:750 1.375rem/1 "JSTNEX Display",sans-serif; letter-spacing:.045em; color:var(--sound); vertical-align:middle; }
+.jetty-brand svg { width:1.82em; height:auto; overflow:visible; }
+.tide-switch { display:grid; place-items:center; width:38px; height:38px; background:#e3edf8; color:var(--sound); border-radius:50%; cursor:pointer; }
+.tide-switch:hover, .tide-switch:focus-visible { background:var(--sound); color:white; }
+body:has(main) > footer[class] { background:var(--sound); color:white; border:none; }
+body:has(main) > footer[class] :is(p,a,.jetty-brand) { color:white; }
+body:has(main) > footer[class] .jetty-brand { font-size:clamp(2rem,5vw,5rem); }
+body:has(main) > footer[class] > div:last-child { background:#11294b; border:none; }
+body:has(main) > footer[class] a:hover { text-decoration:underline; text-underline-offset:.3em; }
+body:has(main) > footer[class] .tracking-label { text-transform:none; letter-spacing:normal; }
+body .atlas-home .atlas-hero { gap:2vw; grid-template-columns:minmax(0, .92fr) minmax(0,1.18fr); }
+body .atlas-home h1 { font-size:clamp(2rem,5.05vw,4.85rem); letter-spacing:-.04em; line-height:1.025; }
+html:lang(zh-CN) body .atlas-home h1 { font-size:clamp(3rem,6vw,6rem); line-height:1.12; }
+body .atlas-home .atlas-primary { background:var(--sound); min-height:3.35rem; }
+body .atlas-home .atlas-primary:hover { background:#214f85; }
+body .port-study figcaption { color:#243e5c; font-weight:500; min-height:auto; margin:1rem auto; }
+body .port-views { background:#fff; border-radius:2rem; }
+body .port-views button { border-radius:2rem; }
+body .atlas-home .atlas-countries { border-radius:clamp(2rem,5vw,5rem) clamp(2rem,5vw,5rem) 0 0; }
+body .atlas-shipping { background:var(--paper); }
+body .atlas-home .atlas-field { background:#e3edfa; }
+body .atlas-home .atlas-company-section { border-radius:2rem; }
+body .atlas-home .atlas-value { color:#215896; }
+body .interior-atlas h1 { font-size:clamp(2.1rem,4.1vw,4rem); line-height:1.1; letter-spacing:-.035em; color:var(--sound); }
+body .interior-atlas.analytics-page h1 { font-size:clamp(1.5rem,2.5vw,2rem); }
+body .interior-atlas .interior-network-field { background:#dfebfa; }
+body .interior-atlas .country-masthead { background:transparent; }
+body .role-models button:not([aria-pressed=true]) { background:#ffffffdb; }
+body .role-models button:not([aria-pressed=true]):is(:hover,:focus-visible) { background:#ffead9; }
+body .interior-tools .result-workspace { background:#e4effc; }
+body .interior-tools .calculator-formula { background:#fff0e5; }
+body .interior-atlas .segmented-control { background:#fff; }
+body .interior-atlas :is(.calculator-panel,.analytics-trend,.interior-process) { border-radius:1.6rem; }
+body :is(header,main,footer) :is(a,button,summary):focus-visible { outline:3px solid #b94412; outline-offset:3px; }
+body :is(footer,.atlas-countries) a:focus-visible { outline-color:#ffab6d; }
+.tide-wake { display:none; }
+@media (max-width: 700px) {
+  body .atlas-home .atlas-hero { grid-template-columns:minmax(0,1fr); gap:1.1rem; padding-bottom:2rem; }
+  body .atlas-home h1 { font-size:clamp(2rem,10.6vw,4rem); }
+  .jetty-brand { font-size:1.1rem; gap:.22em; }
+  body:has(main) > header[class] nav > div { gap:.42rem; }
+  main:has(.atlas-home) .passage { top:16rem; height:calc(var(--cover, 48rem) - 14rem); }
+  .passage svg { width:156%; margin-left:-38%; }
+  main:has(.interior-atlas) .passage { opacity:.45; }
+  body .atlas-actions { gap:.48rem 1rem; margin-top:1rem; }
+  body .atlas-deck { margin-top:1.1rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .vessel { animation:transit 32s linear -9s infinite; }
+  .beacon { animation:beacon 3.2s ease-out infinite; }
+  .jetty-load { animation:load-in .72s var(--sail); transition:transform .32s var(--sail); }
+  a:is(:hover,:focus-visible) .jetty-load { transform:translateY(-5px); }
+  body > header nav li a::after, .atlas-action-arrow, .atlas-text-link, .port-views button, .interior-country-grid > a, .tide-switch {
+    transition:transform .28s var(--sail),background-color .2s,color .2s;
+  }
+  .atlas-primary:is(:hover,:focus-visible) .atlas-action-arrow { transform:translateX(5px); }
+  .atlas-text-link:hover { transform:translateX(3px); }
+  body .atlas-home .atlas-hero :is(h1,.atlas-deck,.atlas-actions,figure), .interior-atlas h1, .role-models button, .calculator-panel, .analytics-trend, .atlas-disclosure[open] > :not(summary), .atlas-arrived {
+    animation:make-port .56s var(--sail) backwards;
+  }
+  body .atlas-home .atlas-hero .atlas-deck, .role-models button:nth-child(2) { animation-delay:65ms; }
+  body .atlas-home .atlas-hero .atlas-actions, .role-models button:nth-child(3) { animation-delay:130ms; }
+  .role-models button:nth-child(n+4) { animation-delay:195ms; }
+  .port-study img, .freight-intro img, body .role-models img { transition:transform .55s var(--sail); }
+  .result-track div { transform-origin:left; animation:measure .38s var(--sail); }
+  .result-art img, .analytics-year dd { animation:make-port .42s var(--sail); }
+  .passage.offscreen *, body:has(.tide-switch[data-paused=true]) .passage * { animation-play-state:paused; }
+  @keyframes transit { from { offset-distance:0%; } to { offset-distance:100%; } }
+  @keyframes beacon { from {transform:scale(.5);opacity:.6} to {transform:scale(2.4);opacity:0} }
+  @keyframes load-in { from { transform:translateY(-12px);opacity:.3; } }
+  @keyframes make-port { from {transform:translateY(17px);opacity:.4} }
+  @keyframes measure { from {transform:scaleX(0)} }
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  .port-study img:hover, .freight-intro img:hover { transform:translateY(-5px) scale(1.025); }
+  body .role-models button:is(:hover,:focus-visible) img { transform:translateY(-5px) scale(1.08); }
+  .interior-country-grid > a:hover { transform:translateY(-4px); }
+  body:not(:has(.tide-switch[data-paused=true])) .tide-wake { display:block; position:fixed; left:0; top:0; pointer-events:none; z-index:8; opacity:0; transition:transform .16s ease-out, opacity .38s; }
+  .tide-wake i { position:absolute; inset:-24px; border:2px solid #4382cb55; border-radius:50%; }
+  .tide-wake i + i { inset:-38px; border-color:#4382cb27; }
+
+}
+@media(prefers-reduced-motion:reduce) {
+  .tide-switch, .vessel, .beacon { display:none; }
+  .passage .shelf { transition:none; }
+}
+
+.atlas-route-model { display:block; width:min(100%,15rem); margin:0 auto 1.25rem; }
+body .atlas-home .section-spacing .grid > a:is(:hover,:focus-visible) h3 {
+  color:#174e8e; text-decoration:underline; text-underline-offset:.18em;
+}
+@media(max-width:767px) {
+  .atlas-route-model { float:right; width:39%; margin:0 0 .5rem .6rem; }
+  body .atlas-home .atlas-field .grid > a { display:block; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .atlas-route-model { transition:transform .42s var(--sail); }
+  a:is(:hover,:focus-visible) .atlas-route-model { transform:translateY(-8px) scale(1.045); }
+}

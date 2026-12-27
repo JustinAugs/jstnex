@@ -1,22 +1,3 @@
-/*
-  app/opengraph-image.tsx — Open Graph 分享图（TASK 02.11）
-
-  这是什么？
-  把 JSTNEX 的链接贴到微信 / Notion / Twitter / Slack 时，对方看到的那张卡片配图。
-  Next.js 有个约定：只要在这里放一个叫 opengraph-image 的文件，
-  它会自动接管 og:image，并在页面上生成正确的 <meta> 标签，不需要我们手写。
-
-  为什么用代码画图，而不是放一张 PNG？
-  因为我们现在还没有正式的品牌视觉稿。用代码画的版本可以随时改（改完重新部署即可），
-  而且它用的是「和网站一致的品牌色」，不会跑偏。将来设计好正式 OG 图，
-  把这个文件删掉、放一张 static（静态图）进去就行。
-
-  注意两个限制（Satori 这个画图引擎的脾气）：
-  1. 这里不能用 Tailwind 的 className，样式必须写成内联 style
-  2. 每个有子元素的容器都要显式写 display: "flex"
-  3. 字体要显式指定，所以文案用英文（中文需要额外加载字体文件）
-*/
-
 import { ImageResponse } from "next/og";
 
 // 图片尺寸：1200×630 是业界通用的 OG 图规格
@@ -34,8 +15,7 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          // 品牌黑做底，和网站的配色保持一致
-          backgroundColor: "#0A0A0A",
+          backgroundColor: "#e2effb",
           padding: "80px",
         }}
       >
@@ -43,24 +23,32 @@ export default function OpengraphImage() {
         <div
           style={{
             display: "flex",
-            fontSize: 42,
+            alignItems: "center", gap: 16, fontSize: 42,
             fontWeight: 700,
             letterSpacing: "0.25em",
-            color: "#FFFFFF",
+            color: "#162f55",
           }}
         >
+          <svg width="74" height="74" viewBox="0 0 48 48">
+      <path fill="#162f55" d="M3 22 13 28V31L21 35.5 30 30V15L40 9V34L21 46 3 36Z"/>
+      <path fill="#3271c0" d="M21 35.5 30 30V15L40 9V34L21 46Z"/>
+      <g>
+        <path fill="#ff904a" d="M3 10 17 2 30 9 16 17Z"/>
+        <path fill="#e8551d" d="M3 10 16 17V28L3 20Z"/>
+        <path fill="#b83d14" d="M16 17 30 9V20L16 28Z"/>
+      </g>
+    </svg>
           JSTNEX
         </div>
 
         {/* 中间：定位 + Slogan */}
         <div style={{ display: "flex", flexDirection: "column" }}>
-          {/* 这一根深蓝细线是唯一的强调色 —— 深蓝只做点缀，这也是品牌规范 */}
           <div
             style={{
               display: "flex",
               width: 120,
               height: 4,
-              backgroundColor: "#0A2F5C",
+              backgroundColor: "#ed6225",
               marginBottom: 32,
             }}
           />
@@ -70,7 +58,7 @@ export default function OpengraphImage() {
               fontSize: 60,
               fontWeight: 600,
               lineHeight: 1.1,
-              color: "#FFFFFF",
+              color: "#162f55",
               maxWidth: 860,
             }}
           >
@@ -80,7 +68,7 @@ export default function OpengraphImage() {
             style={{
               display: "flex",
               fontSize: 34,
-              color: "#9A9A9A",
+              color: "#354961",
               marginTop: 20,
             }}
           >
@@ -93,7 +81,7 @@ export default function OpengraphImage() {
           style={{
             display: "flex",
             fontSize: 24,
-            color: "#6B6B6B",
+            color: "#354961",
             letterSpacing: "0.08em",
           }}
         >

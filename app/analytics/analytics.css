@@ -192,7 +192,7 @@
   --atlas-muted:#515a6c;
   --atlas-ink:#1d2e49;
 }
-.analytics-trend { border-radius:1.4rem; box-shadow:0 8px 36px #22395109; }
+.analytics-trend { border-radius:1.4rem; }
 .analytics-year { background:var(--atlas-field); padding:1.3rem; }
 .analytics-year dd { font-weight:620; letter-spacing:-.018em; }
 .analytics-year dt { margin-bottom:.25rem; }

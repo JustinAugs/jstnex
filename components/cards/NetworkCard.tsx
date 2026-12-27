@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CardLink, CardAction } from "../ui/Card";
 
 /*
@@ -19,9 +20,16 @@ export default function NetworkCard({
   href,
   exploreLabel,
 }: NetworkCardProps) {
+  const scene = {
+    "/global#country-directory": "air",
+    "/global#port-directory": "warehouse",
+    "/global#network-exploration": "rail",
+  }[href];
   return (
     <CardLink href={href} className="flex h-full flex-col justify-between">
       <div>
+        {scene && <Image className="atlas-route-model" alt="" width={840} height={560}
+          sizes="(max-width: 767px) 42vw, 240px" src={`/images/atlas-port-h06/${scene}.webp`} />}
         <h3 className="tracking-label text-h3 text-ink uppercase">{title}</h3>
         <p className="mt-3 text-body text-mist">{description}</p>
       </div>

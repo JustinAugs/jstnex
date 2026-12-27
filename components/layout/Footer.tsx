@@ -7,6 +7,7 @@
   样式走 Design System：容器 container-page，字号 text-* 令牌。
 */
 
+import Brand from "./Brand";
 import Link from "next/link";
 import { useLanguage } from "../providers/LanguageProvider";
 
@@ -18,6 +19,7 @@ export default function Footer() {
     { href: "/supply-chain", label: dict.nav.supplyChain },
     { href: "/companies", label: dict.nav.companies },
     { href: "/tools", label: dict.nav.tools },
+    { href: "/analytics", label: dict.analytics.title },
   ];
 
   return (
@@ -26,7 +28,7 @@ export default function Footer() {
         <div>
           {/* 品牌名不翻译 */}
           <p className="text-body font-bold tracking-[0.25em] text-ink">
-            JSTNEX
+          <Brand />
           </p>
           <p className="mt-3 font-medium tracking-label text-caption text-mist uppercase">
             {dict.footer.tagline}

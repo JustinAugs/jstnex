@@ -28,9 +28,7 @@ body:has(.atlas-home) > footer {
   border: 0;
 }
 
-body:has(.atlas-home) > footer > .border-t {
-  border: 0;
-}
+
 
 body:has(.atlas-home) > footer :is(.text-caption, .text-small),
 body:has(.atlas-home) > header .tracking-label {
@@ -243,12 +241,12 @@ body:has(.atlas-home) > header .tracking-label {
   color: var(--atlas-muted);
 }
 
-.atlas-home .section-spacing .font-mono {
+.atlas-home .section-spacing p {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
 
-.atlas-home .section-spacing .border-t {
+.atlas-home .section-spacing p {
   border: 0;
 }
 
@@ -359,7 +357,7 @@ body:has(.atlas-home) > header .tracking-label {
 .port-study img { aspect-ratio: 3 / 2; }
 .port-study .atlas-illustration img[src*="harbor"] {
   background: transparent;
-  filter: drop-shadow(0 16px 12px rgb(34 47 70 / .12));
+
 }
 .port-study figcaption { min-height: 3em; text-wrap: balance; }
 .port-views {

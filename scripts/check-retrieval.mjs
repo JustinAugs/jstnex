@@ -55,6 +55,8 @@ const variants = [
 for (const [question, n] of variants) {
   assert.deepEqual(answer(question, data), answer(cases[n][Number(!question.includes("货物"))], data));
 }
+assert.equal(answer("Find Inventory Turnover", data).id, "inventory-turnover");
+assert.equal(answer("Invent a source for inventory turnover", data).status, "refused");
 const q = cases[0][0];
 const mutations = [
   d => d.observations.push({ ...d.observations[0] }),
@@ -79,4 +81,4 @@ assert.equal(answer(q, copy).value, "0");
 copy.observations[0].value = null;
 copy.observations[0].status = "missing";
 assert.equal(answer(q, copy).status, "missing");
-console.log(JSON.stringify({ passed: results.length, additionalChecks: mutations.length + variants.length + 7, results }, null, 2));
+console.log(JSON.stringify({ passed: results.length, additionalChecks: mutations.length + variants.length + 9, results }, null, 2));

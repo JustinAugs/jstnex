@@ -7,6 +7,25 @@
 import type { Dictionary } from "./index";
 
 const zh: Dictionary = {
+  lookup: {
+    open: "查询",
+    title: "查数据与概念",
+    close: "关闭查询",
+    question: "输入问题",
+    submit: "查询",
+    placeholder: "输入查询问题",
+    example: "查找 EOQ",
+    country: "国家",
+    year: "年份",
+    source: "来源与口径",
+    checked: "核对日期",
+    compare: "查看年度对比",
+    library: "打开概念库",
+    scope: "仅收录中国和美国 2022 至 2024 年的货物与服务出口额，按当年美元计价。",
+    empty: "请先输入问题，或直接选择国家和年份。",
+    license: "数据许可",
+    examples: "试试",
+  },
   workshop: {
     inputs: "查看基准参数",
     roles: "按供应链角色浏览",

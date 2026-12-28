@@ -1,0 +1,58 @@
+.lookup-open,.lookup-top button {display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:40px;min-height:40px;color:var(--sound);border-radius:1.4rem}
+.lookup-open span {display:none}
+@media(min-width:1120px){.lookup-open span {display:inline}.lookup-open{padding-inline:.8rem;background:var(--shoal)}}
+@media(max-width:410px){
+ body > header nav.container-page {padding-inline:10px}
+ body > header .lookup-open, body > header .tide-switch {min-width:34px;width:34px}
+ body > header nav > div > div {gap:.25rem}
+}
+@media(max-width:350px){body > header .jetty-brand {font-size:.88rem} body > header nav .jetty-brand svg{width:1.6em}}
+html:has(.trade-lookup[open]) {overflow:hidden}
+.trade-lookup {margin:auto;padding:0;border:0;border-radius:1.5rem;width:min(43rem,96vw);max-width:96vw;max-height:90dvh;background:white;color:var(--sound);font-size:1rem;line-height:1.5;overscroll-behavior:contain}
+.trade-lookup::backdrop {background:rgb(13 33 58 / .46);backdrop-filter:blur(5px)}
+.lookup-body {padding:clamp(1rem,3vw,2rem)}
+.lookup-top,.lookup-controls,.lookup-foot,.lookup-examples,.trade-lookup form,.lookup-controls div {display:flex;align-items:center;gap:.6rem}
+.lookup-top,.lookup-controls,.lookup-foot {justify-content:space-between}
+.lookup-top h2 {font:650 1.5rem/1.25 "JSTNEX Display",sans-serif}
+.lookup-top button {font-size:1.8rem}
+.trade-lookup button,.lookup-open,.trade-lookup summary {cursor:pointer}
+.trade-lookup form {border:1px solid #97afc7;border-radius:1rem;padding:.35rem .35rem .35rem .85rem;margin-top:1rem}
+.trade-lookup form:focus-within {outline:2px solid var(--route)}
+.trade-lookup form svg {flex:none}
+.trade-lookup form input {flex:1;min-width:0;outline:none;font-size:1rem}
+.trade-lookup input::placeholder {color:#536881}
+.trade-lookup form button {background:var(--sound);color:white;border-radius:.72rem;padding:.65rem 1rem;font-weight:600}
+.lookup-examples,.lookup-controls,.lookup-foot {flex-wrap:wrap}
+.lookup-examples {font-size:.875rem;gap:.2rem .85rem;margin:.65rem 0 1.35rem;color:#455d75}
+.lookup-examples button,.trade-lookup a {color:#155298;text-decoration:underline;text-underline-offset:.2em;min-height:30px;text-align:left}
+.lookup-controls div {gap:.1rem;border-radius:1.5rem;background:#f1f4f7;padding:.2rem}
+.lookup-controls button {border-radius:1.5rem;min-height:38px;padding:.35rem .8rem;font-weight:550}
+.lookup-controls [aria-pressed=true] {background:#cde5ff;color:#113c72}
+.lookup-answer {margin-top:1rem;padding:1.35rem;background:#eff6fd;border-radius:1rem;overflow-wrap:anywhere}
+.lookup-answer p {color:#354f6d;font-size:.94rem}
+.lookup-answer .lookup-value {font-size:clamp(1.2rem,5vw,2rem);line-height:1.2;color:var(--sound);letter-spacing:-.025em;font-variant-numeric:tabular-nums;font-weight:600;margin:.6rem 0}
+.lookup-value small {font-size:.58em;letter-spacing:.03em}
+.lookup-answer strong,.lookup-answer a {display:block;margin-bottom:.45rem}
+.lookup-foot {align-items:baseline;margin-top:1rem;font-size:.94rem}
+.lookup-foot summary {font-weight:600}
+.lookup-foot details[open] {width:100%}
+.lookup-foot details p {margin:.6rem 0}
+.lookup-foot details a {margin-right:1rem}
+@media(hover:hover){.lookup-open:hover,.lookup-top button:hover,.lookup-controls button:hover{background:#deedfc}.lookup-examples button:hover,.trade-lookup a:hover{color:#a4350c}.trade-lookup form button:hover{background:#214f87}}
+@media(prefers-reduced-motion:no-preference){
+ .trade-lookup[open][data-paused=false],.trade-lookup[data-paused=false] .lookup-value {animation:lookup-enter .23s var(--sail)}
+}
+@keyframes lookup-enter {from{opacity:0;transform:translateY(6px)}}
+@media(max-width:540px){.lookup-answer{padding:1rem}.trade-lookup form svg{display:none}.lookup-controls button{font-size:.94rem}.trade-lookup form{padding-left:.55rem}}
+.lookup-ship {display:none}
+@media(min-width:680px){
+ .lookup-ship {display:block;float:right;width:26%;margin:.15rem -.45rem 0 0}
+ .lookup-answer {display:flow-root}
+}
+@media(max-width:540px){
+ .lookup-examples {gap:.3rem .7rem}
+ .lookup-examples span {display:none}
+ .lookup-examples button {min-height:36px}
+ .lookup-controls div {width:100%}
+ .lookup-controls button {flex:1;padding-inline:.25rem}
+}

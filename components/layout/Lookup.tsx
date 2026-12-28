@@ -1,0 +1,138 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { answer, type LookupData } from "@/lib/retrieval";
+import { formatMetricExact } from "@/lib/format-metric";
+import { useLanguage } from "../providers/LanguageProvider";
+import { useMotion } from "./Passage";
+
+function Lens() {
+  return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>
+  </svg>;
+}
+
+export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: () => void}) {
+  const {language, dict: {lookup: t}} = useLanguage();
+  const {paused} = useMotion();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [code, setCode] = useState("CN");
+  const [year, setYear] = useState("2024");
+  const zh = language === "zh";
+  const countries = data.countries.filter(c => data.observations.some(r => r.recordId === c.code));
+  const years = [...new Set(data.observations.map(r => r.period))].sort();
+  const question = (countryCode: string, period: string) => {
+    const name = countries.find(c => c.code === countryCode)?.name[language] ?? countryCode;
+    return zh ? name + period + "年货物与服务出口额" : "Exports of goods and services from " + (countryCode === "US" ? "the " : "") + name + " in " + period;
+  };
+  const current = question(code, year);
+  const result = answer(submitted ?? current, data);
+  const observed = result.status === "observed";
+  const run = (text: string) => {
+    const next = answer(text, data);
+    if (next.status === "observed") {
+      setCode(next.country.code);
+      setYear(next.period);
+    }
+    setSubmitted(text);
+    setQuery(text);
+  };
+  const select = (countryCode: string, period: string) => {
+    setCode(countryCode);
+    setYear(period);
+    setSubmitted(null);
+    setQuery("");
+  };
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (e.isComposing || e.repeat || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k") return;
+      if (document.querySelector("dialog[open]") && !dialog.current?.open) return;
+      e.preventDefault();
+      if (dialog.current?.open) input.current?.select();
+      else trigger.current?.click();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+
+  return <>
+    <button ref={trigger} type="button" className="lookup-open" aria-label={t.title} aria-haspopup="dialog"
+      aria-keyshortcuts="Control+k Meta+k" title={t.title + " (⌘/Ctrl K)"} onClick={() => {
+        closeMenu();
+        trigger.current?.focus({preventScroll:true});
+        dialog.current?.showModal();
+        input.current?.focus();
+      }}><Lens/><span>{t.open}</span></button>
+    <dialog className="trade-lookup" ref={dialog} aria-labelledby="lookup-title" data-paused={paused}
+      onClose={() => {
+        select("CN", "2024");
+        dialog.current?.querySelector("details")?.removeAttribute("open");
+      }}
+      onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
+      <div className="lookup-body">
+        <div className="lookup-top">
+          <h2 id="lookup-title">{t.title}</h2>
+          <button type="button" aria-label={t.close} onClick={() => dialog.current?.close()}>×</button>
+        </div>
+        <form onSubmit={e => { e.preventDefault(); run(query.trim()); }}>
+          <Lens/>
+          <input ref={input} aria-label={t.question} type="search" autoComplete="off" maxLength={220}
+            placeholder={t.placeholder} value={query} onChange={e => setQuery(e.target.value)}/>
+          <button type="submit">{t.submit}</button>
+        </form>
+        <div className="lookup-examples">
+          <span>{t.examples}</span>
+          {[question("CN","2024"), t.example].map(sample =>
+            <button key={sample} type="button" onClick={() => run(sample)}>{sample === t.example ? sample : (zh ? "中国 2024 年出口额" : "China’s 2024 exports")}</button>)}
+        </div>
+        <div className="lookup-controls">
+          <div role="group" aria-label={t.country}>
+            {countries.map(c => <button key={c.code} type="button" aria-pressed={observed && code === c.code}
+              onClick={() => select(c.code, year)}>{c.name[language]}</button>)}
+          </div>
+          <div role="group" aria-label={t.year}>
+            {years.map(y => <button key={y} type="button" aria-pressed={observed && year === y}
+              onClick={() => select(code, y)}>{y}</button>)}
+          </div>
+        </div>
+        <div className="lookup-answer" role="status" aria-atomic="true">
+          {observed ? <>
+            <svg className="lookup-ship" viewBox="0 0 170 100" fill="none" aria-hidden="true">
+              <path d="M0 77Q24 73 58 81T173 72M10 86Q42 81 71 89T175 81M60 96Q112 104 175 90" stroke="#a4ccec" strokeWidth="1.6"/>
+              <g transform="translate(26 10)">
+                <path d="M9 50h83l9-6h25l-14 22H24Z" fill="#34679b"/>
+                <path d="M21 62h94l-3 5H24Z" fill="#e95d26"/>
+                <path d="M20 49V25h18v24M17 26v-5h24v5" fill="#fff"/>
+                <path d="M19 24h20M29 20V8m-5 6h10" stroke="#34679b" strokeWidth="2"/>
+                <path d="M44 44h54M44 33h35" stroke="#86b6dd" strokeWidth="9" strokeDasharray="16 3"/>
+                <path d="M82 33h16M63 22h16" stroke="#f28c55" strokeWidth="9"/>
+              </g>
+            </svg>
+            <p>{result.country.name[language]} · {result.period} · {result.label}</p>
+            <p className="lookup-value" key={result.id}>{formatMetricExact(result.value, language)} <small>USD</small></p>
+            <p>{result.citation.publisher} · {result.citation.dataset}</p>
+          </> : <>
+            <strong>{submitted === "" ? t.empty : result.text}</strong>
+            {result.status === "navigation" ?
+              <a href={result.url} onClick={() => dialog.current?.close()}>{t.library} →</a> :
+              <p>{t.scope}</p>}
+          </>}
+        </div>
+        {observed && <div className="lookup-foot">
+          <details key={result.id}>
+            <summary>{t.source}</summary>
+            <p>{result.citation.attribution}</p>
+            <p>{t.checked} · {result.citation.checkedAt}</p>
+            <a href={result.citation.url} target="_blank" rel="noopener noreferrer">NE.EXP.GNFS.CD ↗</a>
+            <a href={result.citation.license} target="_blank" rel="noopener noreferrer">{t.license} ↗</a>
+          </details>
+          <a href="/analytics#exact-values" onClick={() => dialog.current?.close()}>{t.compare} →</a>
+        </div>}
+      </div>
+    </dialog>
+  </>;
+}

@@ -17,7 +17,10 @@ import { useRef, useState } from "react";
 import LanguageSwitcher from "../ui/LanguageSwitcher";
 import { useLanguage } from "../providers/LanguageProvider";
 
-export default function Navbar() {
+import Lookup from "./Lookup";
+import type { LookupData } from "@/lib/retrieval";
+
+export default function Navbar({lookup}: {lookup: LookupData}) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname(); // 当前页面路径，例如 /global
   const [isMenuOpen, setIsMenuOpen] = useState(false); // false = 手机菜单关闭
@@ -82,6 +85,7 @@ export default function Navbar() {
           </ul>
 
           {/* 语言切换：桌面和手机都显示 */}
+          <Lookup data={lookup} closeMenu={() => setIsMenuOpen(false)} />
           <LanguageSwitcher />
           <MotionSwitch />
 

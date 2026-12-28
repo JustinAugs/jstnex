@@ -8,6 +8,25 @@
   少写一个字段就会报错，不用担心漏翻。
 */
 const en = {
+  lookup: {
+    open: "Search",
+    title: "Data & concepts",
+    close: "Close search",
+    question: "Type a question",
+    submit: "Search",
+    placeholder: "Ask a question",
+    example: "Find EOQ",
+    country: "Country",
+    year: "Year",
+    source: "Source and scope",
+    checked: "Checked",
+    compare: "Compare years",
+    library: "Open concept library",
+    scope: "Exports of goods and services in current USD, covering China and the United States from 2022 to 2024.",
+    empty: "Enter a question or select a country and year.",
+    license: "License",
+    examples: "Try",
+  },
   workshop: {
     inputs: "View baseline inputs",
     roles: "Explore by role",

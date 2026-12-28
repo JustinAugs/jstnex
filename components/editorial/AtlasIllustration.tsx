@@ -14,9 +14,9 @@ export default function AtlasIllustration({
   preload = false,
 }: AtlasIllustrationProps) {
   return (
-    <figure className="atlas-illustration">
+    <figure className="atlas-illustration" data-scene={scene}>
       <Image
-        src={`/images/atlas-port-h06/${scene}.webp`}
+        src={`/images/atlas-port-h06/${scene === "lift" || scene === "lift-study" ? "clear/" : ""}${scene}.webp`}
         alt=""
         width={1536}
         height={1024}

@@ -257,3 +257,56 @@ body .tide-switch { width:44px; height:44px; }
   }
   .port-window[data-closeup=true] .port-zoom span { display:none; }
 }
+
+/* Feather only the cut edges. Captions, controls and lift hotspots stay opaque. */
+@supports (mask-image: linear-gradient(black, transparent)) {
+  .atlas-illustration[data-scene="quay"] img,
+  .atlas-illustration[data-scene="transfer"] img,
+  .lift-stage img[src*="corner.webp"] {
+    --rim: 9%;
+    mask-image:
+      linear-gradient(to right, transparent, #0005 3%, black var(--rim), black calc(100% - var(--rim)), #0005 97%, transparent),
+      linear-gradient(to top, transparent, #0005 4%, black 15%, black var(--top, 97%), transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .atlas-illustration[data-scene="transfer"] img,
+  .lift-stage img[src*="corner.webp"] { --top:90%; }
+  .atlas-illustration[data-scene="quay"] img { --rim:10%; }
+  .atlas-illustration[data-scene="lift"] img,
+  .lift-stage img[src*="lift-study.webp"] {
+    mask-image:linear-gradient(transparent,black 9%);
+  }
+  /* The zoom transform crops the stage. Apply the mask in viewport space. */
+  .port-window[data-closeup=true] .port-crop {
+    mask-image:
+      linear-gradient(to right,transparent,black 8%,black 92%,transparent),
+      linear-gradient(transparent,black 7%,black 92%,transparent);
+    -webkit-mask-composite:source-in;
+    mask-composite:intersect;
+  }
+  main:has(.interior-atlas) .passage {
+    mask-image:linear-gradient(transparent,black 12%,black 65%,transparent);
+  }
+}
+body main .port-window[data-closeup=true] { background:transparent; }
+.port-crop { overflow:hidden; }
+.atlas-illustration[data-scene] img, .lift-stage img { border-radius:0; }
+body .atlas-home .atlas-field, body .atlas-home .atlas-company-section {
+  background:linear-gradient(transparent, #e3edfa 17%, #e3edfa 83%, transparent);
+}
+body .atlas-home .atlas-countries {
+  border-radius:50% 50% 46% 42% / 6% 7% 6% 5%;
+  background:linear-gradient(165deg,#21456e,var(--atlas-dark) 48%,#203c60);
+}
+body main .interior-network-field, body .freight-atlas .interior-network-field {
+  background:linear-gradient(transparent, #ddeafa 16%, #ddeafa 84%, transparent);
+}
+body .interior-atlas .role-models button:not([aria-pressed=true]):not(:hover,:focus-visible) {
+  background:linear-gradient(to top,#ffffffd9, #ffffff70 65%, transparent);
+}
+body .interior-tools .result-workspace {
+  background:linear-gradient(148deg,#f6faff,#e4effc 75%);
+}
+body .interior-atlas .atlas-illustration figcaption,
+body .port-study figcaption { text-wrap:balance; }

@@ -127,7 +127,7 @@ body:has(.atlas-home) > header .tracking-label {
   display: block;
   width: 100%;
   height: auto;
-  background: var(--atlas-field);
+  background: transparent;
 }
 
 .atlas-illustration figcaption,

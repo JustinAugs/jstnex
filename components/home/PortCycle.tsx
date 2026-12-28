@@ -75,10 +75,12 @@ export default function PortCycle({ caption }: { caption: string }) {
     : frame < 108 ? cycle.release : frame < 138 ? cycle.pickup : frame < 167 ? cycle.return : cycle.stow;
   return <figure className="atlas-illustration working-port">
     <div className="port-window" data-closeup={zoom}>
+      <div className="port-crop">
       <div className="harbor-stage" ref={stage}>
       <Image src={source + "harbor-cycle.webp"} unoptimized preload alt="" width={1200} height={800}
         onLoad={() => setPoster(true)} />
       <canvas width={260} height={320} ref={canvas} hidden={!ready} aria-hidden="true" />
+      </div>
       </div>
       <button className="port-zoom" type="button" aria-pressed={zoom} aria-label={zoom ? cycle.wide : cycle.zoom}
         onClick={() => setZoom(!zoom)}>

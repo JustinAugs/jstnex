@@ -37,7 +37,7 @@ export default function LiftExplorer() {
       </div>
       <figure id="lift-figure">
         <div className="lift-stage">
-          <Image src={detail ? "/images/atlas-port-h06/corner.webp" : "/images/atlas-port-h06/lift-study.webp"}
+          <Image src={detail ? "/images/atlas-port-h06/corner.webp" : "/images/atlas-port-h06/clear/lift-study.webp"}
             width={detail ? 1080 : 1536} height={detail ? 720 : 1024}
             alt={detail ? atlas.detail : atlas.shipping.lift.caption} sizes="(max-width:720px) 90vw, 540px" />
           {!detail && points.map(([left, top], i) => (

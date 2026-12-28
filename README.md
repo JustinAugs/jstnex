@@ -9,10 +9,10 @@ companies that move goods between them.
 
 It is built in public, one task at a time, by one student learning to code.
 
-> **Current status** — v1.1.0 adds export trends, an exact-value table and a coverage map.
+> **Current status** — v1.2.0 adds an animated port atlas, interactive lift views, company role filters and calculator comparisons.
 > The approved WDI snapshot covers China and the United States in 2022–2024.
 > Six additional profiles have no published observations. Physical phone testing is pending.
-> See the [release notes](docs/RELEASE-1.1.0.md).
+> See the [release notes](docs/RELEASE-1.2.0.md).
 
 
 ---
@@ -234,7 +234,7 @@ uses the standard form only.
 
 Note on wording: the product phases in the long-term vision below —
 **V1 Structure / V2 Real data / V3 Intelligence** — are stages, not version
-numbers. Version ranges below are roadmap targets. See the [release notes](docs/RELEASE-1.1.0.md) for scope and verification.
+numbers. Version ranges below are roadmap targets. See the [release notes](docs/RELEASE-1.2.0.md) for scope and verification.
 
 | Task | Goal                                                | Version  | Status      |
 | ---- | --------------------------------------------------- | -------- | ----------- |
@@ -250,6 +250,7 @@ numbers. Version ranges below are roadmap targets. See the [release notes](docs/
 | 09   | Data acquisition — bounded official API pilot, then scoped collection | v0.9.x | Limited country-data pilot — v0.9.0 |
 | 10   | Reviewed static snapshots and recovery | v1.0.x | Static pipeline implemented, database/API deferred     |
 | 11   | Analytics & visualisation (charts, maps)            | v1.1.x   | Included in v1.1.0     |
+| H06  | Interactive port atlas and visual refinement | v1.2.0 | Included in v1.2.0 |
 | 12   | Intelligence & AI (RAG over curated sources)        | v1.2.x   | Planned     |
 
 TASK 01–06 delivered the five-page MVP (the **V1 — Structure** phase). TASK 07

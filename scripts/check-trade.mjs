@@ -24,6 +24,9 @@ for(const i of d.indicators){
     }
   }
 }
+assert.equal(answer("IN 2024 imports",d).country.code,"IN");
+assert.equal(answer("imports in 2024",d).need,"country");
+assert.equal(answer("China imports in 2024",d).country.code,"CN");
 const context={code:"JP",period:"2024",imports:true};
 assert.equal(answer("那印度呢",d,context).series,"NE.IMP.GNFS.CD");
 assert.equal(answer("换成出口额",d,context).series,"NE.EXP.GNFS.CD");

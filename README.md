@@ -9,9 +9,10 @@ companies that move goods between them.
 
 It is built in public, one task at a time, by one student learning to code.
 
-> **Current status** — v1.2.0 adds an animated port atlas, interactive lift views, company role filters and calculator comparisons.
-> The v1.2.0 pilot covers China and the US. The TASK 12.04 preview uses a separate [verified WDI snapshot](docs/TASK-12.04.md) with 48 observations across eight economies, two indicators and three years (2022–2024). Physical phone testing is pending.
-> See the [release notes](docs/RELEASE-1.2.0.md).
+> **Release candidate · v1.2.1-rc.1** — Use ⌘K or Ctrl+K for bilingual lookup, follow-ups and direct concept links. Compare annual imports and exports in [Trade trends](/app/analytics/page.tsx). Questions stay in the browser.
+> Production remains v1.2.0 until a separate release.
+> The v1.2.0 pilot covers China and the US. The candidate uses a separate [verified WDI snapshot](docs/TASK-12.04.md) with 48 observations across eight economies, two indicators and three years (2022–2024). Physical phone testing is pending.
+> See the [release notes](docs/RELEASE-1.2.1.md).
 
 
 ---
@@ -28,8 +29,7 @@ supply networks can be **seen** (maps and flows), **read** (a knowledge base),
 **looked up** (company and country profiles) and **calculated** (simple, honest
 tools).
 
-The scope is deliberately narrow at the start. The V1 stage is five pages and
-no backend. The point is to get the structure right before adding weight.
+The original five-page MVP now has six entry pages and eight economy profiles. The site uses verified static snapshots.
 
 ## Why I'm building this
 
@@ -58,10 +58,10 @@ diary rather than a pile of "fix" commits.
 | Styling      | Tailwind CSS v4 (tokens in `app/globals.css`) | In use   |
 | Data (V1)    | JSON files loaded through `lib/data`          | In use   |
 | i18n         | Custom EN/ZH dictionary in `lib/i18n`         | In use   |
-| Charts       | Recharts                                      | Planned  |
+| Charts       | Responsive SVG and exact data tables          | In use   |
 | Backend      | Python + FastAPI                              | Planned  |
 | Database     | PostgreSQL                                    | Planned  |
-| Data collection | Python crawlers                            | Planned  |
+| Data collection | Reviewed WDI batches                       | In use   |
 | AI layer     | RAG over curated supply-chain sources         | Planned  |
 
 **Planned** means: not installed, not decided in detail. Dependencies are added
@@ -220,8 +220,7 @@ date**. A number without a source is not data, it is decoration.
 
 Current status and numbering: [project status index](docs/PROJECT-STATUS-AND-NUMBERING.md).
 Historical TASK numbers remain the product roadmap; takeover maintenance stages
-use H01–H04 to avoid collisions. TASK 09.00 acquisition design is documented; TASK 09.01 model implementation is next; the earlier
-chat suggestion “05.00 user paths” is not an approved roadmap replacement.
+use H identifiers. TASK 12.05 is the release candidate review.
 
 **Numbering standard** (set by TASK 07.00, 2026-10): a task number maps to the
 first two segments of the version it belongs to — TASK 07 → v0.7.x, TASK 08 →
@@ -233,7 +232,7 @@ uses the standard form only.
 
 Note on wording: the product phases in the long-term vision below —
 **V1 Structure / V2 Real data / V3 Intelligence** — are stages, not version
-numbers. Version ranges below are roadmap targets. See the [release notes](docs/RELEASE-1.2.0.md) for scope and verification.
+numbers. Version ranges below are roadmap targets. See the [release notes](docs/RELEASE-1.2.1.md) for scope and verification.
 
 | Task | Goal                                                | Version  | Status      |
 | ---- | --------------------------------------------------- | -------- | ----------- |
@@ -250,22 +249,20 @@ numbers. Version ranges below are roadmap targets. See the [release notes](docs/
 | 10   | Reviewed static snapshots and recovery | v1.0.x | Static pipeline implemented, database/API deferred     |
 | 11   | Analytics & visualisation (charts, maps)            | v1.1.x   | Included in v1.1.0     |
 | H06  | Interactive port atlas and visual refinement | v1.2.0 | Included in v1.2.0 |
-| 12   | Intelligence & AI (RAG over curated sources)        | v1.2.x   | Planned     |
+| 12   | Bilingual retrieval and trade comparisons | v1.2.1 | Candidate, generation deferred     |
 
 TASK 01–06 delivered the five-page MVP (the **V1 — Structure** phase). TASK 07
 closed out that work: **07.01** audited the Global page, **07.02** implemented
 the six findings the audit accepted, and **07.03** closed the audit as
-documentation only — no product change and no new feature phase. Each task ends
-with one commit on `main`. TASK 08.01–08.05 are now complete. Network-anchor and per-card Demo-label follow-ups are also complete; TASK 09.00 now documents the first acquisition pilot; TASK 09.01 is next.
+documentation only — no product change and no new feature phase. TASK 08 established the data contracts. TASK 09–11 introduced official data, snapshot verification and analytics.
 
 ## Long-term vision
 
 Three horizons:
 
-- **V1 (now) — Structure.** A static, fast, bilingual site that proves the
+- **V1 — Structure.** A static, fast, bilingual site that proves the
   information architecture works. Data is hand-curated and clearly marked.
-- **V2 — Real data.** A Python + PostgreSQL backend replaces JSON files. Crawlers
-  collect port, route and company data on a schedule. Charts and maps make the
+- **V2 — Real data.** Verified WDI snapshots supply official figures. A database and scheduled acquisition remain optional. Charts and maps make the
   networks legible.
 - **V3 — Intelligence.** Ask a question in plain language and get an answer
   grounded in the project's own curated corpus, with sources attached.
@@ -300,12 +297,14 @@ Changing an environment variable alone does not update already-built metadata.
 
 ### Search indexing by environment
 
-Production emits a sitemap for the five public entry pages and all country detail
+Production emits a sitemap for the six public entry pages and all country detail
 routes, with no invented last-modified dates. Vercel Preview/Development builds
 emit noindex metadata, disallow crawling, return an empty sitemap and set
 X-Robots-Tag on responses. Both Production and Preview require an explicit
 NEXT_PUBLIC_SITE_URL at build time; use the canonical production origin for
 Preview. robots.txt is crawler guidance, not access control. Local dev is noindex.
+
+### Historical acquisition notes · TASK 09
 
 遗留收口与 TASK09 前置：[2026-11-23报告](docs/LEGACY-CLOSEOUT-2026-11-23.md) · [真实来源准入规则](docs/SOURCE-ADMISSION-POLICY.md)。
 

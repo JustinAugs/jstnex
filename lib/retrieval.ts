@@ -65,7 +65,8 @@ function parseTrade(q: string, data: LookupData, previous: QueryContext) {
 }
 
 export function answer(input: string, data: LookupData, previous: QueryContext = {}, locale?: "zh" | "en") {
-  const q = clean(input.trim()).replace(/\s+/g," ");
+  // Preserve the uppercase country code before lowercasing English prepositions.
+  const q = clean(input.trim().replace(/^IN(?=\s+\d{4}\b)/, "India")).replace(/\s+/g," ");
   const zh = locale ? locale === "zh" : /[\u3400-\u9fff]/u.test(q);
   const lang = zh ? "zh" : "en";
   const stop = (status: keyof typeof messages) => ({ status, text: messages[status][zh ? 0 : 1] });
@@ -89,7 +90,7 @@ export function answer(input: string, data: LookupData, previous: QueryContext =
     const prompts = {
       country: ["想查哪个国家？","Which country?"],
       year: ["想查哪一年？","Which year?"],
-      metric: ["要查货物与服务出口额吗？","Look up exports of goods and services?"],
+      metric: ["要查进口额还是出口额？","Choose imports or exports."],
     };
     return {status:"clarify" as const, need, context:{...parsed,pending:true}, text:prompts[need][zh ? 0 : 1]};
   }

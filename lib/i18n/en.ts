@@ -9,6 +9,12 @@
 */
 const en = {
   lookup: {
+    follow: "Try “What about the US?”",
+    askCountry: "Choose a country",
+    askYear: "Choose a year",
+    askMetric: "Choose a measure",
+    useExports: "Use exports of goods and services",
+
     open: "Search",
     title: "Data & concepts",
     close: "Close search",
@@ -21,7 +27,7 @@ const en = {
     source: "Source and scope",
     checked: "Checked",
     compare: "Compare years",
-    library: "Open concept library",
+    library: "View concept details",
     scope: "Exports of goods and services in current USD, covering China and the United States from 2022 to 2024.",
     empty: "Enter a question or select a country and year.",
     license: "License",

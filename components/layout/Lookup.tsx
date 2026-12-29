@@ -19,7 +19,8 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [empty, setEmpty] = useState(false);
+  const [reply, setReply] = useState<ReturnType<typeof answer> | null>(null);
   const [code, setCode] = useState("CN");
   const [year, setYear] = useState("2024");
   const zh = language === "zh";
@@ -30,23 +31,31 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
     return zh ? name + period + "年货物与服务出口额" : "Exports of goods and services from " + (countryCode === "US" ? "the " : "") + name + " in " + period;
   };
   const current = question(code, year);
-  const result = answer(submitted ?? current, data);
+  const result = reply ?? answer(current, data);
   const observed = result.status === "observed";
+  const pending = result.status === "clarify" ? result.context : undefined;
   const run = (text: string) => {
-    const next = answer(text, data);
+    // Initial example does not count as an explicit question.
+    const context = reply?.status === "observed"
+      ? { code: reply.country.code, period: reply.period, exports: true } : pending;
+    const next = answer(text, data, context, language);
     if (next.status === "observed") {
       setCode(next.country.code);
       setYear(next.period);
     }
-    setSubmitted(text);
-    setQuery(text);
+    setEmpty(!text);
+    setReply(next);
+    setQuery("");
+    input.current?.focus();
   };
   const select = (countryCode: string, period: string) => {
     setCode(countryCode);
     setYear(period);
-    setSubmitted(null);
+    setEmpty(false);
+    setReply(answer(question(countryCode, period), data));
     setQuery("");
   };
+  const prompt = result.status === "clarify" ? ({country:t.askCountry, year:t.askYear, metric:t.askMetric})[result.need] : "";
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (e.isComposing || e.repeat || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k") return;
@@ -69,7 +78,7 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
       }}><Lens/><span>{t.open}</span></button>
     <dialog className="trade-lookup" ref={dialog} aria-labelledby="lookup-title" data-paused={paused}
       onClose={() => {
-        select("CN", "2024");
+        setCode("CN"); setYear("2024"); setReply(null); setEmpty(false); setQuery("");
         dialog.current?.querySelector("details")?.removeAttribute("open");
       }}
       onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
@@ -81,7 +90,7 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
         <form onSubmit={e => { e.preventDefault(); run(query.trim()); }}>
           <Lens/>
           <input ref={input} aria-label={t.question} type="search" autoComplete="off" maxLength={220}
-            placeholder={t.placeholder} value={query} onChange={e => setQuery(e.target.value)}/>
+            placeholder={observed && reply ? t.follow : t.placeholder} value={query} onChange={e => setQuery(e.target.value)}/>
           <button type="submit">{t.submit}</button>
         </form>
         <div className="lookup-examples">
@@ -91,12 +100,12 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
         </div>
         <div className="lookup-controls">
           <div role="group" aria-label={t.country}>
-            {countries.map(c => <button key={c.code} type="button" aria-pressed={observed && code === c.code}
-              onClick={() => select(c.code, year)}>{c.name[language]}</button>)}
+            {countries.map(c => <button key={c.code} type="button" aria-pressed={(observed ? code : pending?.code) === c.code}
+              onClick={() => pending ? run(c.name[language]) : select(c.code, year)}>{c.name[language]}</button>)}
           </div>
           <div role="group" aria-label={t.year}>
-            {years.map(y => <button key={y} type="button" aria-pressed={observed && year === y}
-              onClick={() => select(code, y)}>{y}</button>)}
+            {years.map(y => <button key={y} type="button" aria-pressed={(observed ? year : pending?.period) === y}
+              onClick={() => pending ? run(zh ? y + "年" : y) : select(code, y)}>{y}</button>)}
           </div>
         </div>
         <div className="lookup-answer" role="status" aria-atomic="true">
@@ -116,12 +125,20 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
             <p className="lookup-value" key={result.id}>{formatMetricExact(result.value, language)} <small>USD</small></p>
             <p>{result.citation.publisher} · {result.citation.dataset}</p>
           </> : <>
-            <strong>{submitted === "" ? t.empty : result.text}</strong>
+            <strong>{empty ? t.empty : prompt || result.text}</strong>
             {result.status === "navigation" ?
-              <a href={result.url} onClick={() => dialog.current?.close()}>{t.library} →</a> :
+              <><p>{result.definition}</p>
+              <a href={result.url} onClick={() => {
+                dialog.current?.close();
+                if (location.pathname === "/supply-chain") {
+                  window.dispatchEvent(new CustomEvent("jstnex:concept", {detail: result.id}));
+                }
+              }}>{t.library} →</a></> :
               <p>{t.scope}</p>}
           </>}
         </div>
+        {pending && !pending.exports && <button type="button" className="lookup-measure"
+          onClick={() => run(zh ? "出口额" : "exports")}>{t.useExports} →</button>}
         {observed && <div className="lookup-foot">
           <details key={result.id}>
             <summary>{t.source}</summary>

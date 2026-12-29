@@ -8,6 +8,12 @@ import type { Dictionary } from "./index";
 
 const zh: Dictionary = {
   lookup: {
+    follow: "那美国呢？试试“换成2023年”",
+    askCountry: "请选择国家",
+    askYear: "请选择年份",
+    askMetric: "请选择查询指标",
+    useExports: "查询货物与服务出口额",
+
     open: "查询",
     title: "查数据与概念",
     close: "关闭查询",
@@ -20,7 +26,7 @@ const zh: Dictionary = {
     source: "来源与口径",
     checked: "核对日期",
     compare: "查看年度对比",
-    library: "打开概念库",
+    library: "查看概念详解",
     scope: "仅收录中国和美国 2022 至 2024 年的货物与服务出口额，按当年美元计价。",
     empty: "请先输入问题，或直接选择国家和年份。",
     license: "数据许可",

@@ -32,6 +32,7 @@ export type ConceptMetricView = {
 };
 
 type ConceptCardProps = {
+  conceptId: string;
   detailsLabel: string;
   title: string;
   topic: string; // 已翻译好的主题名
@@ -53,6 +54,7 @@ type ConceptCardProps = {
 };
 
 export default function ConceptCard({
+  conceptId,
   title,
   detailsLabel,
   topic,
@@ -73,7 +75,7 @@ export default function ConceptCard({
         <Badge>{level}</Badge>
       </div>
 
-      <h3 className="mt-4 text-h3 text-ink">{title}</h3>
+      <h3 id={"concept-" + conceptId} tabIndex={-1} className="scroll-mt-28 mt-4 text-h3 text-ink">{title}</h3>
 
       {/* 落在 SCOR 的哪个流程 —— 没有就不渲染，不留空行 */}
       {scorProcess ? (

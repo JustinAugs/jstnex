@@ -8,7 +8,7 @@ export function lookupData(): LookupData {
   const { observations, indicators, sources } = readPublishedMetrics();
   return {
     countries: COUNTRIES.map(({code,name}) => ({code,name})),
-    concepts: CONCEPTS.map(({id,title}) => ({id,title})),
+    concepts: CONCEPTS.map(({id,title,definition}) => ({id,title,definition})),
     observations: observations.map(({recordId,period,indicatorId,sourceId,value,status,unit,priceBasis,scale,checkedAt,batchId}) =>
       ({recordId,period,indicatorId,sourceId,value,status,unit,priceBasis,scale,checkedAt,batchId})),
     indicators: indicators.map(({id,name,sourceId,providerIndicatorId}) => ({id,name,sourceId,providerIndicatorId})),

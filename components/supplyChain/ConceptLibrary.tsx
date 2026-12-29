@@ -16,7 +16,7 @@
 */
 
 import SegmentedControl from "@/components/ui/SegmentedControl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -42,6 +42,31 @@ export default function ConceptLibrary() {
   const { language, dict } = useLanguage();
 
   const [selected, setSelected] = useState<string>(ALL);
+
+  useEffect(() => {
+    let frame = 0;
+    const reveal = (event?: Event) => {
+      const anchor = event instanceof CustomEvent ? "concept-" + event.detail : location.hash.slice(1);
+      if (!CONCEPTS.some(c => "concept-" + c.id === anchor)) return;
+      setSelected(ALL);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const heading = document.getElementById(anchor);
+        const details = heading?.parentElement?.querySelector("details");
+        if (details) details.open = true;
+        heading?.focus({preventScroll:true});
+        heading?.scrollIntoView({block:"start"});
+      });
+    };
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    window.addEventListener("jstnex:concept", reveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", reveal);
+      window.removeEventListener("jstnex:concept", reveal);
+    };
+  }, []);
 
   const visible =
     selected === ALL
@@ -103,7 +128,7 @@ export default function ConceptLibrary() {
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((concept) => (
-            <ConceptCard detailsLabel={dict.review.conceptDetails}
+            <ConceptCard conceptId={concept.id} detailsLabel={dict.review.conceptDetails}
               key={concept.id}
               provenance={provenanceOf(concept)}
               title={pick(concept.title, language)}

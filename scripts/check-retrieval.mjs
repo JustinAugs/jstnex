@@ -39,7 +39,7 @@ for (const [zh, en, expected, value] of cases) {
       assert.equal(actual.citation.batchId, "wdi-21326e69a327f78649fb6d20db94d679b303f41eca88bf5372968aa89e625653");
     } else {
       assert.equal(actual.citation, undefined);
-      assert.equal(actual.url, status === "navigation" ? "/supply-chain#concept-library" : undefined);
+      assert.equal(actual.url, status === "navigation" ? "/supply-chain#concept-eoq" : undefined);
       assert.doesNotMatch(actual.text, /\d|https?:/);
     }
     results.push({ lang, question, expected: { status, id, value }, actual, passed: true });

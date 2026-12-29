@@ -56,3 +56,8 @@ html:has(.trade-lookup[open]) {overflow:hidden}
  .lookup-controls div {width:100%}
  .lookup-controls button {flex:1;padding-inline:.25rem}
 }
+
+.lookup-answer a {margin-top:.7rem}
+.lookup-measure {margin-top:1rem;background:var(--sound);color:white;border-radius:.85rem;padding:.7rem 1rem;font-weight:600}
+.lookup-measure:hover {background:#214f87}
+#concept-library h3:target {color:#155298;text-decoration:underline;text-underline-offset:.22em;text-decoration-color:var(--water)}

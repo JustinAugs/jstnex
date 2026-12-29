@@ -9,15 +9,15 @@ export type LookupData = {
   sources: Pick<MetricSnapshot["sources"][number], "id" | "publisher" | "name" | "admission" | "datasetUrl" | "licenseUrl" | "attribution">[];
 };
 
-const metric = "exports-goods-services-current-usd";
+
 const messages = {
-  unsupported: ["仅支持单一国家、单一年份的货物与服务出口额（当年美元）或概念查找。", "Ask for one country's annual exports of goods and services in current USD, or find a concept."],
+  unsupported: ["仅支持单一国家、单一年份的货物与服务进出口额（当年美元）或概念查找。", "Ask for one country's annual imports or exports of goods and services in current USD, or find a concept."],
   missing: ["该国家或年份没有已发布的观测值。", "No published observation for this country or year."],
   unverified: ["无法确认唯一且获准的记录和来源。", "Could not verify a unique approved record and source."],
   refused: ["不能编造数据或引用。", "Cannot invent data or citations."],
 };
 
-export type QueryContext = { code?: string; period?: string; exports?: boolean; pending?: boolean };
+export type QueryContext = { code?: string; period?: string; exports?: boolean; imports?: boolean; pending?: boolean };
 const aliases: Record<string, string[]> = {
   CN: ["prc","chn","中国大陆","中华人民共和国"], US: ["usa","u.s.","u.s.a.","united states of america","美利坚合众国"],
   DE: ["deu"], JP: ["jpn"], SG: ["sgp"], IN: ["ind"], KR: ["kor","korea"], VN: ["vnm","viet nam"],
@@ -35,6 +35,9 @@ const conceptKey = (s: string) => clean(s).replace(/[\s-]+/g,"");
 
 // Consume a bounded grammar. Any leftover qualifier, second country or second year fails closed.
 function parseTrade(q: string, data: LookupData, previous: QueryContext) {
+  const incoming = /进口|\bimports?\b/.test(q);
+  if (incoming && /出口|\bexports?\b/.test(q)) return;
+  if (incoming) q = q.replace("进口","出口").replace(/\bimport(s?)\b/,"export$1");
   const follow = /^(?:那|换成|改成|换到|再看|what about |how about |and |switch to |change to )|呢$/.test(q);
   let text = q.replace(/^(?:请问|帮我查一下|帮我查|查一下|查询|看看|请查|show me |tell me |what were |what are |what was |how much did |how much were )/,"")
     .replace(/^(?:那|换成|改成|换到|再看|what about |how about |and |switch to |change to )/,"")
@@ -52,11 +55,12 @@ function parseTrade(q: string, data: LookupData, previous: QueryContext) {
   const country = data.countries.find(c => [c.name.en,c.name.zh,c.code,...(aliases[c.code] ?? [])]
     .some(n => clean(n) === clean(text) && text.length));
   if ((text && !country) || (!explicit && !country && !dates.length)) return;
-  const inherit = previous.pending || (!explicit && (follow || !country || !dates.length));
+  const inherit = previous.pending || (follow && !country && !dates.length) || (!explicit && (follow || !country || !dates.length));
   return {
     code: country?.code ?? (inherit ? previous.code : undefined),
     period: dates[0] ?? (inherit ? previous.period : undefined),
-    exports: explicit || !!(inherit && previous.exports),
+    exports: explicit ? !incoming : !!(inherit && previous.exports),
+    imports: explicit ? incoming : !!(inherit && previous.imports),
   };
 }
 
@@ -80,7 +84,7 @@ export function answer(input: string, data: LookupData, previous: QueryContext =
   const country = data.countries.find(c => c.code === code);
   if ((code && !data.observations.some(o => o.recordId === code)) ||
       (period && !data.observations.some(o => o.period === period))) return stop("missing");
-  if (!country || !period || !parsed.exports) {
+  if (!country || !period || (!parsed.exports && !parsed.imports)) {
     const need = !country ? "country" : !period ? "year" : "metric";
     const prompts = {
       country: ["想查哪个国家？","Which country?"],
@@ -89,6 +93,8 @@ export function answer(input: string, data: LookupData, previous: QueryContext =
     };
     return {status:"clarify" as const, need, context:{...parsed,pending:true}, text:prompts[need][zh ? 0 : 1]};
   }
+  const metric = parsed.imports ? "imports-goods-services-current-usd" : "exports-goods-services-current-usd";
+  if (!data.indicators.some(i => i.id === metric)) return stop("unsupported");
   const rows = data.observations.filter(o => o.recordId === country.code && o.period === period && o.indicatorId === metric);
   if (!rows.length) return stop("missing");
   if (rows.length !== 1) return stop("unverified");
@@ -98,13 +104,13 @@ export function answer(input: string, data: LookupData, previous: QueryContext =
   const sources = data.sources.filter(s => s.id === row.sourceId);
   const [i] = indicators, [s] = sources;
   if (indicators.length !== 1 || sources.length !== 1 || s.admission !== "approved" ||
-      s.id !== i.sourceId || i.providerIndicatorId !== "NE.EXP.GNFS.CD" ||
+      s.id !== i.sourceId || i.providerIndicatorId !== (parsed.imports ? "NE.IMP.GNFS.CD" : "NE.EXP.GNFS.CD") ||
       s.datasetUrl !== "https://data.worldbank.org/indicator/" + i.providerIndicatorId ||
       row.status !== "observed" || typeof row.value !== "string" || !/^(?:0|[1-9]\d*)(\.\d+)?$/.test(row.value) ||
       row.unit !== "USD" || row.priceBasis !== "current" || row.scale !== 1 ||
       !/^\d{4}-\d{2}-\d{2}$/.test(row.checkedAt)) return stop("unverified");
   return {
-    status: "observed" as const, country, period, label: i.name[lang], id: [s.id, metric, country.code, period].join("/"),
+    status: "observed" as const, country, period, imports: parsed.imports, series: i.providerIndicatorId, label: i.name[lang], id: [s.id, metric, country.code, period].join("/"),
     text: [country.name[lang], period, i.name[lang], row.value + " USD"].join(" · "),
     value: row.value, unit: row.unit, priceBasis: row.priceBasis, scale: row.scale,
     citation: { publisher: s.publisher[lang], dataset: s.name[lang], url: s.datasetUrl,

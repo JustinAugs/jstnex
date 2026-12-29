@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { answer, publishedContext } from "./retrieval.mjs";
 
-const data = await publishedContext();
+const data = await publishedContext(true); // Frozen pilot acceptance. Current snapshot: check-trade.mjs.
 const results = [];
 function test(q, expect, context) {
   const r = answer(q, data, context);

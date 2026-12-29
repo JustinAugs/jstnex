@@ -41,7 +41,7 @@ body > header nav li a:is([aria-current],:hover,:focus-visible)::after { transfo
 .tide-switch:hover, .tide-switch:focus-visible { background:var(--sound); color:white; }
 body:has(main) > footer[class] { background:var(--sound); color:white; border:none; }
 body:has(main) > footer[class] :is(p,a,.jetty-brand) { color:white; }
-body:has(main) > footer[class] .jetty-brand { font-size:clamp(2rem,5vw,5rem); }
+body:has(main) > footer[class] .jetty-brand { font-size:min(12vw,clamp(2rem,5vw,5rem)); }
 body:has(main) > footer[class] > div:last-child { background:#11294b; border:none; }
 body:has(main) > footer[class] a:hover { text-decoration:underline; text-underline-offset:.3em; }
 body:has(main) > footer[class] .tracking-label { text-transform:none; letter-spacing:normal; }

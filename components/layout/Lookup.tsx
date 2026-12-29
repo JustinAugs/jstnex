@@ -26,9 +26,9 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
   const zh = language === "zh";
   const countries = data.countries.filter(c => data.observations.some(r => r.recordId === c.code));
   const years = [...new Set(data.observations.map(r => r.period))].sort();
-  const question = (countryCode: string, period: string) => {
+  const question = (countryCode: string, period: string, incoming=false) => {
     const name = countries.find(c => c.code === countryCode)?.name[language] ?? countryCode;
-    return zh ? name + period + "年货物与服务出口额" : "Exports of goods and services from " + (countryCode === "US" ? "the " : "") + name + " in " + period;
+    return zh ? name + period + (incoming ? "年货物与服务进口额" : "年货物与服务出口额") : (incoming ? "Imports" : "Exports") + " of goods and services from " + (countryCode === "US" ? "the " : "") + name + " in " + period;
   };
   const current = question(code, year);
   const result = reply ?? answer(current, data);
@@ -37,7 +37,7 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
   const run = (text: string) => {
     // Initial example does not count as an explicit question.
     const context = reply?.status === "observed"
-      ? { code: reply.country.code, period: reply.period, exports: true } : pending;
+      ? { code: reply.country.code, period: reply.period, exports: !reply.imports, imports: reply.imports } : pending;
     const next = answer(text, data, context, language);
     if (next.status === "observed") {
       setCode(next.country.code);
@@ -48,11 +48,11 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
     setQuery("");
     input.current?.focus();
   };
-  const select = (countryCode: string, period: string) => {
+  const select = (countryCode: string, period: string, incoming=observed && result.imports) => {
     setCode(countryCode);
     setYear(period);
     setEmpty(false);
-    setReply(answer(question(countryCode, period), data));
+    setReply(answer(question(countryCode, period, incoming), data));
     setQuery("");
   };
   const prompt = result.status === "clarify" ? ({country:t.askCountry, year:t.askYear, metric:t.askMetric})[result.need] : "";
@@ -73,11 +73,14 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
       aria-keyshortcuts="Control+k Meta+k" title={t.title + " (⌘/Ctrl K)"} onClick={() => {
         closeMenu();
         trigger.current?.focus({preventScroll:true});
+        setCode("CN"); setYear("2024"); setReply(null); setEmpty(false); setQuery("");
+        dialog.current?.querySelector("details")?.removeAttribute("open");
         dialog.current?.showModal();
         input.current?.focus();
       }}><Lens/><span>{t.open}</span></button>
     <dialog className="trade-lookup" ref={dialog} aria-labelledby="lookup-title" data-paused={paused}
       onClose={() => {
+        if (dialog.current?.open) return;
         setCode("CN"); setYear("2024"); setReply(null); setEmpty(false); setQuery("");
         dialog.current?.querySelector("details")?.removeAttribute("open");
       }}
@@ -99,9 +102,17 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
             <button key={sample} type="button" onClick={() => run(sample)}>{sample === t.example ? sample : (zh ? "中国 2024 年出口额" : "China’s 2024 exports")}</button>)}
         </div>
         <div className="lookup-controls">
-          <div role="group" aria-label={t.country}>
-            {countries.map(c => <button key={c.code} type="button" aria-pressed={(observed ? code : pending?.code) === c.code}
-              onClick={() => pending ? run(c.name[language]) : select(c.code, year)}>{c.name[language]}</button>)}
+          <select aria-label={t.country} value={observed ? code : pending?.code ?? ""}
+            onChange={e => pending ? run(countries.find(c=>c.code===e.target.value)!.name[language]) : select(e.target.value, year)}>
+            <option disabled value="">{t.country}</option>
+            {countries.map(c => <option key={c.code} value={c.code}>{c.name[language]}</option>)}
+          </select>
+          <div role="group" aria-label={t.askMetric}>
+            {[false,true].map(incoming => <button key={String(incoming)} type="button"
+              aria-pressed={observed ? result.imports===incoming : !!(incoming ? pending?.imports : pending?.exports)}
+              onClick={() => pending ? run(incoming ? "imports" : "exports") : select(code,year,incoming)}>
+              {zh ? (incoming ? "进口额" : "出口额") : (incoming ? "Imports" : "Exports")}
+            </button>)}
           </div>
           <div role="group" aria-label={t.year}>
             {years.map(y => <button key={y} type="button" aria-pressed={(observed ? year : pending?.period) === y}
@@ -137,17 +148,15 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
               <p>{t.scope}</p>}
           </>}
         </div>
-        {pending && !pending.exports && <button type="button" className="lookup-measure"
-          onClick={() => run(zh ? "出口额" : "exports")}>{t.useExports} →</button>}
         {observed && <div className="lookup-foot">
           <details key={result.id}>
             <summary>{t.source}</summary>
             <p>{result.citation.attribution}</p>
             <p>{t.checked} · {result.citation.checkedAt}</p>
-            <a href={result.citation.url} target="_blank" rel="noopener noreferrer">NE.EXP.GNFS.CD ↗</a>
+            <a href={result.citation.url} target="_blank" rel="noopener noreferrer">{result.series} ↗</a>
             <a href={result.citation.license} target="_blank" rel="noopener noreferrer">{t.license} ↗</a>
           </details>
-          <a href="/analytics#exact-values" onClick={() => dialog.current?.close()}>{t.compare} →</a>
+          <a href={`/analytics?country=${result.country.code}&flow=${result.imports ? "imports" : "exports"}&year=${result.period}#exact-values`} onClick={() => dialog.current?.close()}>{t.compare} →</a>
         </div>}
       </div>
     </dialog>

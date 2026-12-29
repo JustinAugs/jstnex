@@ -35,3 +35,12 @@ export function readPublishedMetrics(): MetricSnapshot {
   }
   return { observations, indicators, sources };
 }
+
+// The previous pilot remains available for historical acceptance tests.
+export function readTradeMetrics(): MetricSnapshot {
+  const raw = readFileSync(resolve(process.cwd(), "data/trade-20261229/snapshot.json"));
+  if (createHash("sha256").update(raw).digest("hex") !== "8c3e0f6d9a6e973ec03789de1732cc6f073bbd85a4b996d72eb5d647983e8481") {
+    throw new Error("Trade snapshot integrity failure");
+  }
+  return JSON.parse(raw.toString("utf8"));
+}

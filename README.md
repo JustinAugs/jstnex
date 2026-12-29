@@ -10,8 +10,7 @@ companies that move goods between them.
 It is built in public, one task at a time, by one student learning to code.
 
 > **Current status** — v1.2.0 adds an animated port atlas, interactive lift views, company role filters and calculator comparisons.
-> The approved WDI snapshot covers China and the United States in 2022–2024.
-> Six additional profiles have no published observations. Physical phone testing is pending.
+> The v1.2.0 pilot covers China and the US. The TASK 12.04 preview uses a separate [verified WDI snapshot](docs/TASK-12.04.md) with 48 observations across eight economies, two indicators and three years (2022–2024). Physical phone testing is pending.
 > See the [release notes](docs/RELEASE-1.2.0.md).
 
 

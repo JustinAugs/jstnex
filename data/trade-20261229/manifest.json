@@ -1,0 +1,18 @@
+{
+  "files": {
+    "EXP.json": "882f605fac3f2e9e267e8a3889da0aabc942995d7ab4f010cc2918a992079e75",
+    "EXP-meta.json": "add46f767587e60736449ce8b0d365258366a7306e13a2a3a8a8cd0be97a6626",
+    "IMP.json": "594ce89eb2f2d177ffb00ca7cf5b059477f15efa08874306b3253ad94a93cf72",
+    "IMP-meta.json": "373f16c99c2ddc403335b69fcf547a96f84af6ab7da378a6f96864848fd6fdbf"
+  },
+  "retrieved": {
+    "EXP": "2026-12-29T11:19:52Z",
+    "IMP": "2026-12-29T11:19:55Z"
+  },
+  "urls": {
+    "EXP.json": "https://api.worldbank.org/v2/country/CHN;USA;JPN;DEU;SGP;KOR;VNM;IND/indicator/NE.EXP.GNFS.CD?source=2&date=2022:2024&format=json&per_page=50",
+    "EXP-meta.json": "https://api.worldbank.org/v2/indicator/NE.EXP.GNFS.CD?source=2&format=json",
+    "IMP.json": "https://api.worldbank.org/v2/country/CHN;USA;JPN;DEU;SGP;KOR;VNM;IND/indicator/NE.IMP.GNFS.CD?source=2&date=2022:2024&format=json&per_page=50",
+    "IMP-meta.json": "https://api.worldbank.org/v2/indicator/NE.IMP.GNFS.CD?source=2&format=json"
+  }
+}

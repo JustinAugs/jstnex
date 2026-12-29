@@ -10,9 +10,9 @@ import mapData from "./coverage-map-data.json";
 
 const panels = ["world", "eastAsia"] as const;
 
-export default function CoverageMap({ coverage, year, amountFor }: {
+export default function CoverageMap({ coverage, year, measure, amountFor }: {
   coverage: AnalyticsSnapshot["coverage"];
-  year: string;
+  year: string; measure: string;
   amountFor: (code: string) => string;
 }) {
   const { dict, language } = useLanguage();
@@ -64,7 +64,7 @@ export default function CoverageMap({ coverage, year, amountFor }: {
         {selected ? <>
           <p>{pick(selected.name, language)} · {statusLabel(selected.status)}</p>
           {selected.status === "covered" && year && (
-            <strong className="map-amount">{year} · {dict.workshop.export} · {amountFor(selected.code)}</strong>
+            <strong className="map-amount">{year} · {measure} · {amountFor(selected.code)}</strong>
           )}
           <Link className="analytics-link" href={`/global/${selected.code.toLowerCase()}`}>{t.mapOpen}</Link>
         </> : <p>{t.mapPrompt}</p>}

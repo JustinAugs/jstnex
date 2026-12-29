@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { answer, publishedContext } from "./retrieval.mjs";
 
-const data = await publishedContext();
+const data = await publishedContext(true); // Frozen pilot acceptance. Current snapshot: check-trade.mjs.
 // Independent expectations pinned to the first approved WDI batch.
 const cases = [
   ["中国2022年货物与服务出口额是多少？", "What were China's exports of goods and services in 2022?", "CN/2022", "3705070541732.88"],

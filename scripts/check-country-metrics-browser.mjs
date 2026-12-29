@@ -15,20 +15,20 @@ try {
   const page = await context.newPage();const errors=[];
   page.on('pageerror', e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  for (const code of ['cn','us','jp']) {
+  for (const code of ['cn','us','jp','de','sg','kr','vn','in']) {
    const response=await page.goto(`${base}/global/${code}`);assert.equal(response.status(),200);
    await page.waitForFunction(lang=>document.documentElement.lang===(lang==='zh'?'zh-CN':'en'),language);
    const section=page.locator('section[aria-labelledby="country-metrics-heading"]');
    await section.scrollIntoViewIfNeeded();
    const text=await section.innerText();
-   if(code==='jp') {
-    assert.equal(await section.locator('table').count(),0);
-    assert.match(text,language==='zh'?/尚未覆盖/:/does not yet cover/);
-   } else {
+   {
     assert.equal(await section.locator('tbody tr').count(),3);
     assert.match(text,/2022/);assert.match(text,/2023/);assert.match(text,/2024/);assert.match(text,/USD/);
-    assert.match(text,/CC-BY-4.0/);assert.match(text,/2026-11-24/);
-    assert.match(text,code==='cn'?/3,828,873,971,971.62/:/3,215,368,000,000/);
+    assert.match(text,/CC-BY-4.0/);assert.match(text,/2026-12-29/);
+    if(code==='cn')assert.match(text,/3,828,873,971,971.59/);
+    if(code==='us')assert.match(text,/3,215,368,000,000/);
+    await section.locator(".trade-tabs button").last().click();
+    assert.match(await section.locator("a").first().getAttribute("href"),/NE.IMP.GNFS.CD/);
     const links=section.locator('a');assert.equal(await links.count(),3);
     for(let i=0;i<3;i++)assert.match(await links.nth(i).getAttribute('href'),/^https:\/\//);
     await links.first().focus();assert.equal(await links.first().evaluate(e=>e===document.activeElement),true);
@@ -37,7 +37,7 @@ try {
    }
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false,`${width}/${language}/${code} overflow`);
    await section.screenshot({path:`${out}/${code}-${language}-${width}.png`});
-   records.push({width,language,code,overflow,rows:code==='jp'?0:3});
+   records.push({width,language,code,overflow,rows:3});
   }
   // Two-times text size is an additional reflow check, not a Safari/device certification.
   await page.goto(`${base}/global/cn`);await page.waitForFunction(()=>document.querySelector('table'));

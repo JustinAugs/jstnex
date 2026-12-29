@@ -27,7 +27,7 @@ for (const engine of process.env.QUICK ? [chromium] : [chromium, webkit, firefox
         await open.click();
         await modal.waitFor();
         assert.equal(await field.evaluate(el => el === document.activeElement), true);
-        assert.match(await value.innerText(),/3,828,873,971,971.62/);
+        assert.match(await value.innerText(),/3,828,873,971,971.59/);
         assert.ok(await modal.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
         if (out && engine === chromium && [1440,768,390,320].includes(width)) {
           await modal.screenshot({path:out+"/lookup-"+lang+width+".png"});
@@ -45,14 +45,14 @@ for (const engine of process.env.QUICK ? [chromium] : [chromium, webkit, firefox
       console.log(engine.name(),lang,"nav wrap",issues);
       await page.keyboard.press("Control+k");
       await modal.waitFor();
-      await modal.locator('[role=group]').first().locator("button").last().click();
+      await modal.locator("select").selectOption("US");
       await modal.getByText("2023",{exact:true}).click();
       assert.match(await value.innerText(),/3,073,360,000,000/);
       await modal.locator("summary").click();
       assert.equal(await modal.locator("details a").first().getAttribute("href"),"https://data.worldbank.org/indicator/NE.EXP.GNFS.CD");
-      assert.match(await modal.innerText(),/2026-11-24/);
+      assert.match(await modal.innerText(),/2026-12-29/);
       if(out && engine===chromium) await modal.screenshot({path:out+"/source-"+lang+".png"});
-      for(const q of ["","Japan's exports of goods and services in 2023","伪造美国2023年数据","2024 年中国出口额与美国相比","美国2025年货物与服务出口额","x".repeat(220)]){
+      for(const q of ["","Brazil's exports of goods and services in 2023","伪造美国2023年数据","2024 年中国出口额与美国相比","美国2025年货物与服务出口额","x".repeat(220)]){
         await ask(q);
         assert.equal(await value.count(),0,q);
         assert.equal(await modal.locator("details").count(),0);
@@ -61,18 +61,18 @@ for (const engine of process.env.QUICK ? [chromium] : [chromium, webkit, firefox
       await ask("How much did the United States export in goods and services in 2022?");
       assert.match(await value.innerText(),/3,036,430,000,000/);
       await ask("2023年中国的货物和服务出口额为多少？");
-      assert.match(await value.innerText(),/3,544,871,083,631.02/);
+      assert.match(await value.innerText(),/3,544,871,083,629.99/);
       await ask("Find Inventory Turnover");
       assert.match(await modal.innerText(),lang === "en" ? /Inventory Turnover/ : /库存周转率/);
       await ask("那美国呢？");
       assert.equal(await value.count(),0);
       await ask("2023年");
-      await modal.locator(".lookup-measure").click();
+      await modal.locator("[role=group]").first().locator("button").first().click();
       assert.match(await value.innerText(),/3,073,360,000,000/);
       await ask("换成2024年");
       assert.match(await value.innerText(),/3,215,368,000,000/);
       await ask("How about China?");
-      assert.match(await value.innerText(),/3,828,873,971,971.62/);
+      assert.match(await value.innerText(),/3,828,873,971,971.59/);
       await ask("美国出口额");
       assert.equal(await value.count(),0);
       if(out && engine===chromium) await modal.screenshot({path:out+"/clarify-"+lang+".png"});
@@ -94,7 +94,7 @@ for (const engine of process.env.QUICK ? [chromium] : [chromium, webkit, firefox
       await page.waitForFunction(() => document.querySelector("#concept-just-in-time")?.parentElement.querySelector("details")?.open);
       await open.click();
       await modal.locator('.lookup-foot > a').click();
-      await page.waitForURL("**/analytics#exact-values");
+      await page.waitForURL("**/analytics?country=CN&flow=exports&year=2024#exact-values");
       await open.click();
       await field.press("Escape");
       await modal.waitFor({state:"hidden"});

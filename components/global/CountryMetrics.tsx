@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { formatMetricDecimal } from "@/lib/format-metric";
 import type { MetricSnapshot } from "@/lib/data/published-snapshot";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -8,17 +8,23 @@ import { pick } from "@/lib/i18n";
 export default function CountryMetrics({ code, snapshot }: { code: string; snapshot: MetricSnapshot }) {
   const { language, dict } = useLanguage();
   const t = dict.countryMetrics;
-  const rows = snapshot.observations.filter(r => r.recordId === code).sort((a,b) => b.period.localeCompare(a.period));
+  const [flow,setFlow] = useState("exports");
+  const rows = snapshot.observations.filter(r => r.recordId === code && r.indicatorId.startsWith(flow + "-")).sort((a,b) => b.period.localeCompare(a.period));
   const indicator = snapshot.indicators.find(i => i.id === rows[0]?.indicatorId);
   const source = snapshot.sources.find(s => s.id === rows[0]?.sourceId);
   return <section data-ui aria-labelledby="country-metrics-heading" className="interior-metrics mt-10 wrap-anywhere bg-surface p-5 sm:p-8">
     <h2 id="country-metrics-heading" className="text-h3 text-ink">{t.title}</h2>
+    {snapshot.indicators.length > 1 && <div className="trade-tabs" role="group" aria-label={dict.analytics.measure}>
+      {["exports","imports"].map(key => <button key={key} aria-pressed={flow===key} onClick={()=>setFlow(key)}>
+        {key==="exports" ? dict.analytics.outbound : dict.analytics.inbound}
+      </button>)}
+    </div>}
     {!rows.length || !indicator || !source ? <p className="mt-4 text-body text-mist">{t.uncovered}</p> : <>
       <p className="mt-3 text-body font-medium text-ink">{pick(indicator.name, language)}</p>
-      <p className="mt-2 max-w-2xl text-small text-mist">{t.scope}</p>
+      <p className="mt-2 max-w-2xl text-small text-mist">{pick(indicator.definition, language)}</p>
       <table className="mt-6 w-full table-fixed text-body text-ink">
         <caption className="pb-3 max-w-[65ch] text-left text-small text-mist">{t.caption}</caption>
-        <thead><tr><th scope="col" className="w-[5ch] py-2 text-left font-medium">{t.year}</th><th scope="col" className="py-2 text-right font-medium">{t.value}</th></tr></thead>
+        <thead><tr><th scope="col" className="w-[5ch] py-2 text-left font-medium">{t.year}</th><th scope="col" className="py-2 text-right font-medium">{flow==="exports" ? t.value : dict.analytics.inbound+" (USD)"}</th></tr></thead>
         <tbody>{rows.map(row => <tr key={`${row.indicatorId}-${row.period}`}>
           <th scope="row" className="py-3 text-left font-normal whitespace-nowrap">{row.period}</th>
           <td className="py-3 text-right tabular-nums wrap-anywhere">{row.value === null ? t.missing : formatMetricDecimal(row.value, language === "zh" ? "zh-CN" : "en-US").split(",").map((part, index, parts) => <Fragment key={index}>{part}{index < parts.length - 1 ? <>,<wbr /></> : null}</Fragment>)}</td>

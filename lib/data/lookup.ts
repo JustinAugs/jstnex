@@ -1,11 +1,11 @@
 import "server-only";
-import { readPublishedMetrics } from "./published-snapshot";
+import { readTradeMetrics } from "./published-snapshot";
 import { COUNTRIES, CONCEPTS } from "./index";
 import type { LookupData } from "../retrieval";
 
 // Send only public fields. No client request, mutable observation mirror or raw manifests.
 export function lookupData(): LookupData {
-  const { observations, indicators, sources } = readPublishedMetrics();
+  const { observations, indicators, sources } = readTradeMetrics();
   return {
     countries: COUNTRIES.map(({code,name}) => ({code,name})),
     concepts: CONCEPTS.map(({id,title,definition}) => ({id,title,definition})),

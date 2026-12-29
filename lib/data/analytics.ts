@@ -13,8 +13,8 @@ export function analyticsCoverage(
   return coveredCodes.has(code) ? "covered" : "directoryOnly";
 }
 
-export function buildAnalytics(snapshot: MetricSnapshot, directory: readonly DirectoryCountry[]) {
-  const indicator = snapshot.indicators.find((item) => item.id === "exports-goods-services-current-usd");
+export function buildAnalytics(snapshot: MetricSnapshot, directory: readonly DirectoryCountry[], flow = "exports") {
+  const indicator = snapshot.indicators.find((item) => item.id === flow + "-goods-services-current-usd");
   const source = snapshot.sources.find((item) => item.id === indicator?.sourceId && item.admission === "approved");
   const rows = snapshot.observations.filter((row) => row.indicatorId === indicator?.id && row.sourceId === source?.id);
   const first = rows[0];

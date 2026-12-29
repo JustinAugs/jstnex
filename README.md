@@ -9,9 +9,8 @@ companies that move goods between them.
 
 It is built in public, one task at a time, by one student learning to code.
 
-> **Release candidate · v1.2.1-rc.1** — Use ⌘K or Ctrl+K for bilingual lookup, follow-ups and direct concept links. Compare annual imports and exports in [Trade trends](/app/analytics/page.tsx). Questions stay in the browser.
-> Production remains v1.2.0 until a separate release.
-> The v1.2.0 pilot covers China and the US. The candidate uses a separate [verified WDI snapshot](docs/TASK-12.04.md) with 48 observations across eight economies, two indicators and three years (2022–2024). Physical phone testing is pending.
+> **Release · v1.2.1** — Use ⌘K or Ctrl+K for bilingual lookup, follow-ups and direct concept links. Compare annual imports and exports in [Trade trends](/app/analytics/page.tsx). Questions stay in the browser.
+> The v1.2.0 pilot covers China and the US. Version 1.2.1 uses a separate [verified WDI snapshot](docs/TASK-12.04.md) with 48 observations across eight economies, two indicators and three years (2022–2024). Physical phone testing is pending.
 > See the [release notes](docs/RELEASE-1.2.1.md).
 
 
@@ -220,7 +219,7 @@ date**. A number without a source is not data, it is decoration.
 
 Current status and numbering: [project status index](docs/PROJECT-STATUS-AND-NUMBERING.md).
 Historical TASK numbers remain the product roadmap; takeover maintenance stages
-use H identifiers. TASK 12.05 is the release candidate review.
+use H identifiers. TASK 12.05 covers candidate review and TASK 12.06 covers release verification.
 
 **Numbering standard** (set by TASK 07.00, 2026-10): a task number maps to the
 first two segments of the version it belongs to — TASK 07 → v0.7.x, TASK 08 →
@@ -249,7 +248,7 @@ numbers. Version ranges below are roadmap targets. See the [release notes](docs/
 | 10   | Reviewed static snapshots and recovery | v1.0.x | Static pipeline implemented, database/API deferred     |
 | 11   | Analytics & visualisation (charts, maps)            | v1.1.x   | Included in v1.1.0     |
 | H06  | Interactive port atlas and visual refinement | v1.2.0 | Included in v1.2.0 |
-| 12   | Bilingual retrieval and trade comparisons | v1.2.1 | Candidate, generation deferred     |
+| 12   | Bilingual retrieval and trade comparisons | v1.2.1 | Released, generation deferred     |
 
 TASK 01–06 delivered the five-page MVP (the **V1 — Structure** phase). TASK 07
 closed out that work: **07.01** audited the Global page, **07.02** implemented

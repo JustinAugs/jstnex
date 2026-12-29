@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.2.1-rc.1 — Preview only
+## 1.2.1 — Bilingual lookup and trade comparisons
 
 - 新增全站双语查询、追问、缺失条件引导和 14 个概念直达，查询在本地完成。
 - 八国 2022–2024 年货物与服务进出口数据共 48 条，支持国家间及同一国家进出口对比。
-- 修复查询条件传递、快速重开、文字放大溢出和印度代码识别。[候选说明](docs/RELEASE-1.2.1.md)
+- 修复查询条件传递、快速重开、文字放大溢出和印度代码识别。[发布说明](docs/RELEASE-1.2.1.md)
 
 ## 1.2.0 — Interactive port atlas
 

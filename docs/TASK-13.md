@@ -19,3 +19,15 @@
 ## 13.03 验收流程
 
 运行 npm run lint、npm run build、node scripts/check-trade.mjs 及旧试点校验。预览构建使用 VERCEL_ENV=preview。运行 check-seo-build.mjs 和 check-http-contracts.mjs 时添加 --preview。浏览器沿用 TASK 12 的 JSTNEX_TEST_URL、JSTNEX_BROWSER_OUTPUT 和 JSTNEX_PLAYWRIGHT_MODULE，执行 check-lookup、check-country-metrics-browser、check-trade-browser、check-release-browser 四个 mjs 脚本。检查中英文、跨年、图表、旧链接、越界、键盘和控制台错误。实体手机继续延期。候选分支不切换正式域名。
+
+## 13.04 预发布复核 · v1.3.0-rc.2
+
+01 查询数据共用已核验的年份表，按年份键排列各序列，缺年或重复记录中止构建。对照 rc.1，本地预览 HTML 使用相同 gzip 压缩后首页从 22,256 降到 20,615 字节，分析页从 31,159 降到 26,507 字节。此测量不含脚本、图片和网络时间。
+
+02 每条序列使用一条路径，空值处重新起笔。超过十年时仅突出当前年份的标记，精确值链接定位对应表格行。保留 #exact-values 旧入口。
+
+03 以独立矩阵和首页构建产物分别核对 624 条金额。保留十进制字符串，仅在绘图坐标计算使用浮点数。5 个篡改样本均触发校验失败。
+
+04–05 原生 Mac Safari 26.6.2 在本地构建通过首页交互、六条内页、印度进口从 2024 追问到 1986、图表跳转与双指标检查。Chrome 四种宽度双语长图、48 组国家页及三个引擎的查询通过。实体手机暂缓。旧数据覆盖仍有 5 条警告。
+
+06 分支 release/1.3.0-rc.2 仅用于候选预览。发布前核对线上提交、正式域名及回退基线。正式发布另行授权。

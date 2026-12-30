@@ -31,10 +31,15 @@ export default function ExportChart({
   );
   const y = (value: number) => TOP + HEIGHT - TOP - BOTTOM - (HEIGHT - TOP - BOTTOM) * (value / ceiling);
 
-  const interval = Math.ceil((years.length - 1) / 4);
+  // Stable axis anchors, with room for the active year between them.
+  const anchors = new Set(Array.from({length:5}, (_,i) => Math.round(i*(years.length-1)/4)));
   const mark = (i: number) => i === selectedYear ||
-    (Math.abs(i - selectedYear) >= interval && (i % interval === 0 || i === years.length - 1) &&
-      (i === years.length - 1 || years.length - 1 - i >= interval));
+    (anchors.has(i) && Math.abs(x(i)-x(selectedYear)) >= 72);
+  const path = (series: (number|null)[]) => series.map((value,i) => {
+    if (value == null || !Number.isFinite(value)) return "";
+    const pen = Number.isFinite(series[i-1]) ? "L" : "M";
+    return pen + x(i).toFixed(2) + " " + y(value).toFixed(2);
+  }).join(" ");
   return (
     <div className="chart-interactive">
     <svg className="export-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
@@ -52,15 +57,12 @@ export default function ExportChart({
       ))}
       {values.map((series, seriesIndex) => (
         <g key={economies[seriesIndex].code} className={seriesIndex === 0 ? "export-series-a" : "export-series-b"}>
+          <path className="export-series-line" d={path(series)} fill="none" />
           {series.map((value, index) => {
             if (value === null || !Number.isFinite(value)) return null;
-            const previous = series[index - 1];
-            const radius = index === selectedYear ? 5.5 : years.length > 15 ? 2 : 3.5;
+            if (index !== selectedYear && years.length > 10) return null;
+            const radius = index === selectedYear ? 5.5 : 3.5;
             return <g key={years[index]}>
-              {previous != null && Number.isFinite(previous) && (
-                <line className="export-series-line" x1={x(index - 1)} x2={x(index)}
-                  y1={y(previous)} y2={y(value)} />
-              )}
               {index === selectedYear && <circle cx={x(index)} cy={y(value)} r="11" fill="currentColor" opacity=".14" />}
               {seriesIndex === 0
                 ? <circle className="export-series-point" cx={x(index)} cy={y(value)} r={radius} />

@@ -199,7 +199,7 @@
 .analytics-year dl > div + div { padding-top:.7rem; border-top:1px solid var(--atlas-line); }
 .export-series-b { color:#b8491a; }
 .legend-b { background:#b8491a; }
-.export-series-line { stroke-linecap:round; }
+.export-series-line { stroke-linecap:round; stroke-linejoin:round; }
 .chart-interactive { position:relative; }
 .year-targets { position:absolute; top:0; bottom:0; cursor:crosshair; }
 .history-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; max-width:100%; }
@@ -207,7 +207,7 @@
 .history-controls .segmented-control { max-width:100%; flex-wrap:wrap; }
 .history-controls .segmented-control button { padding-inline:.75rem; }
 @media(max-width:540px) {
-  .export-chart text { font-size:22px; }
+  .export-chart text { font-size:21px; }
   .export-chart-current { text-decoration:underline; }
   .export-series-line { stroke-width:3.5; }
   .chart-interactive { margin:1rem .5rem .75rem 0; }

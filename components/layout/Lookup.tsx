@@ -15,8 +15,8 @@ function Lens() {
 
 export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; closeMenu: () => void}) {
   const data = useMemo<LookupData>(() => ({
-    ...packed, observations: packed.series.flatMap(({fields,points}) =>
-      points.map(point => ({...fields,...point}))),
+    ...packed, observations: packed.series.flatMap(({fields,values}) =>
+      values.map((value,index) => ({...fields,period:packed.periods[index],value}))),
   }), [packed]);
   const {language, dict: {lookup: t}} = useLanguage();
   const {paused} = useMotion();
@@ -27,7 +27,7 @@ export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; 
   const [empty, setEmpty] = useState(false);
   const [reply, setReply] = useState<ReturnType<typeof answer> | null>(null);
   const [code, setCode] = useState("CN");
-  const years = useMemo(() => [...new Set(data.observations.map(r => r.period))].sort(), [data]);
+  const years = packed.periods;
   const latest = years.at(-1) ?? "";
   const [year, setYear] = useState(latest);
   const zh = language === "zh";

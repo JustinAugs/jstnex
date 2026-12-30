@@ -22,6 +22,10 @@ try {
   for(const [i,count] of [5,10,20,39].entries()){
    await span.nth(i).click();
    assert.equal(await rows.count(),count);
+   assert.equal(await page.locator(".export-series-line").count(),2);
+   const labels=await page.locator(".export-chart text[text-anchor=middle]").evaluateAll(nodes =>
+     nodes.map(node => node.getBoundingClientRect().toJSON()));
+   assert.ok(labels.every((label,i) => !i || label.left > labels[i-1].right));
   }
   await page.locator(".year-targets").hover({position:{x:1,y:4}});
   assert.equal(await calendar.inputValue(),"1986");
@@ -33,6 +37,8 @@ try {
     assert.equal(await calendar.inputValue(),y);
     assert.equal(await page.locator(".export-chart-current").textContent(),y);
     const tr=page.locator('tr[data-selected=true]');
+    assert.equal(await tr.getAttribute("id"),"trade-"+y);
+    assert.equal(await page.locator(".analytics-year a").getAttribute("href"),"#trade-"+y);
     const values=await tr.locator("td").allTextContents();
     for(const col of [0,1]){
      const code=col && m!==2?"JP":"SG";

@@ -123,7 +123,7 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
                   <dd>{valueText(values[selected] ?? null)}{values[selected] != null && <small> USD</small>}</dd>
                 </div>)}
               </dl>
-              <a className="analytics-link" href="#exact-values">{t.exact}</a>
+              <a className="analytics-link" href={`#trade-${year}`}>{t.exact} · {year}</a>
             </div>
           </div>
         </section>
@@ -139,7 +139,7 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
               </th>)}
             </tr></thead>
             <tbody>{visible.map((period, index) => (
-              <tr key={period} data-selected={period === year}>
+              <tr id={`trade-${period}`} tabIndex={-1} style={{scrollMarginTop:"6rem"}} key={period} data-selected={period === year}>
                 <th scope="row">{period}</th>
                 {economies.map(({ code, values }) => <td key={code}>
                   {valueText(values[index+offset]).split(",").map((part, partIndex) => <Fragment key={partIndex}>

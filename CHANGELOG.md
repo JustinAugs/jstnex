@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0-rc.1 — Preview
+
+- [TASK 13](docs/TASK-13.md) 扩充至 1986–2024 年，同步贸易趋势、国家详情、查询与来源校验。
+
 ## 1.2.1 — Bilingual lookup and trade comparisons
 
 - 新增全站双语查询、追问、缺失条件引导和 14 个概念直达，查询在本地完成。

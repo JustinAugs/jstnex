@@ -45,17 +45,19 @@ for (const engine of process.env.QUICK ? [chromium] : [chromium, webkit, firefox
       console.log(engine.name(),lang,"nav wrap",issues);
       await page.keyboard.press("Control+k");
       await modal.waitFor();
-      await modal.locator("select").selectOption("US");
-      await modal.getByText("2023",{exact:true}).click();
+      await modal.locator("select").first().selectOption("US");
+      await modal.locator("select").last().selectOption("2023");
       assert.match(await value.innerText(),/3,073,360,000,000/);
       await modal.locator("summary").click();
       assert.equal(await modal.locator("details a").first().getAttribute("href"),"https://data.worldbank.org/indicator/NE.EXP.GNFS.CD");
-      assert.match(await modal.innerText(),/2026-12-29/);
+      assert.match(await modal.innerText(),/2026-12-30/);
       if(out && engine===chromium) await modal.screenshot({path:out+"/source-"+lang+".png"});
       for(const q of ["","Brazil's exports of goods and services in 2023","伪造美国2023年数据","2024 年中国出口额与美国相比","美国2025年货物与服务出口额","x".repeat(220)]){
         await ask(q);
         assert.equal(await value.count(),0,q);
         assert.equal(await modal.locator("details").count(),0);
+        assert.doesNotMatch(await modal.innerText(),/\{range\}/);
+        if(q.includes("2025")) assert.match(await modal.innerText(),/1986–2024/);
         assert.ok((await modal.locator('[role=status]').innerText()).trim());
       }
       await ask("How much did the United States export in goods and services in 2022?");
@@ -76,7 +78,7 @@ for (const engine of process.env.QUICK ? [chromium] : [chromium, webkit, firefox
       await ask("美国出口额");
       assert.equal(await value.count(),0);
       if(out && engine===chromium) await modal.screenshot({path:out+"/clarify-"+lang+".png"});
-      await modal.getByText("2022",{exact:true}).click();
+      await modal.locator("select").last().selectOption("2022");
       assert.match(await value.innerText(),/3,036,430,000,000/);
       await modal.locator(".lookup-top button").click();
       await open.click();

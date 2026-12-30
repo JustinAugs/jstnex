@@ -77,5 +77,6 @@ export default async function CountryDetailPage({ params }: Props) {
   }
 
   // CountryDetail 是客户端组件，自己读语言（useLanguage），所以这里传原始数据即可。
-  return <CountryDetail country={country} snapshot={readTradeMetrics()} />;
+  const data = readTradeMetrics();
+  return <CountryDetail country={country} snapshot={{ ...data, observations: data.observations.filter(row => row.recordId === country.code) }} />;
 }

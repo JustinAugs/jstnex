@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import type { LookupPayload } from "@/lib/data/lookup";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { answer, type LookupData } from "@/lib/retrieval";
 import { formatMetricExact } from "@/lib/format-metric";
 import { useLanguage } from "../providers/LanguageProvider";
@@ -12,7 +13,11 @@ function Lens() {
   </svg>;
 }
 
-export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: () => void}) {
+export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; closeMenu: () => void}) {
+  const data = useMemo<LookupData>(() => ({
+    ...packed, observations: packed.series.flatMap(({fields,points}) =>
+      points.map(point => ({...fields,...point}))),
+  }), [packed]);
   const {language, dict: {lookup: t}} = useLanguage();
   const {paused} = useMotion();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -22,10 +27,12 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
   const [empty, setEmpty] = useState(false);
   const [reply, setReply] = useState<ReturnType<typeof answer> | null>(null);
   const [code, setCode] = useState("CN");
-  const [year, setYear] = useState("2024");
+  const years = useMemo(() => [...new Set(data.observations.map(r => r.period))].sort(), [data]);
+  const latest = years.at(-1) ?? "";
+  const [year, setYear] = useState(latest);
   const zh = language === "zh";
   const countries = data.countries.filter(c => data.observations.some(r => r.recordId === c.code));
-  const years = [...new Set(data.observations.map(r => r.period))].sort();
+
   const question = (countryCode: string, period: string, incoming=false) => {
     const name = countries.find(c => c.code === countryCode)?.name[language] ?? countryCode;
     return zh ? name + period + (incoming ? "年货物与服务进口额" : "年货物与服务出口额") : (incoming ? "Imports" : "Exports") + " of goods and services from " + (countryCode === "US" ? "the " : "") + name + " in " + period;
@@ -73,7 +80,7 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
       aria-keyshortcuts="Control+k Meta+k" title={t.title + " (⌘/Ctrl K)"} onClick={() => {
         closeMenu();
         trigger.current?.focus({preventScroll:true});
-        setCode("CN"); setYear("2024"); setReply(null); setEmpty(false); setQuery("");
+        setCode("CN"); setYear(latest); setReply(null); setEmpty(false); setQuery("");
         dialog.current?.querySelector("details")?.removeAttribute("open");
         dialog.current?.showModal();
         input.current?.focus();
@@ -81,7 +88,7 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
     <dialog className="trade-lookup" ref={dialog} aria-labelledby="lookup-title" data-paused={paused}
       onClose={() => {
         if (dialog.current?.open) return;
-        setCode("CN"); setYear("2024"); setReply(null); setEmpty(false); setQuery("");
+        setCode("CN"); setYear(latest); setReply(null); setEmpty(false); setQuery("");
         dialog.current?.querySelector("details")?.removeAttribute("open");
       }}
       onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
@@ -98,8 +105,8 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
         </form>
         <div className="lookup-examples">
           <span>{t.examples}</span>
-          {[question("CN","2024"), t.example].map(sample =>
-            <button key={sample} type="button" onClick={() => run(sample)}>{sample === t.example ? sample : (zh ? "中国 2024 年出口额" : "China’s 2024 exports")}</button>)}
+          {[question("CN",latest), t.example].map(sample =>
+            <button key={sample} type="button" onClick={() => run(sample)}>{sample === t.example ? sample : (zh ? `中国 ${latest} 年出口额` : `China’s ${latest} exports`)}</button>)}
         </div>
         <div className="lookup-controls">
           <select aria-label={t.country} value={observed ? code : pending?.code ?? ""}
@@ -114,10 +121,11 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
               {zh ? (incoming ? "进口额" : "出口额") : (incoming ? "Imports" : "Exports")}
             </button>)}
           </div>
-          <div role="group" aria-label={t.year}>
-            {years.map(y => <button key={y} type="button" aria-pressed={(observed ? year : pending?.period) === y}
-              onClick={() => pending ? run(zh ? y + "年" : y) : select(code, y)}>{y}</button>)}
-          </div>
+          <select aria-label={t.year} value={observed ? year : pending?.period ?? ""}
+            onChange={e => pending ? run(e.target.value + (zh ? "年" : "")) : select(code, e.target.value)}>
+            <option value="" disabled>{t.year}</option>
+            {years.slice().reverse().map(y => <option key={y}>{y}</option>)}
+          </select>
         </div>
         <div className="lookup-answer" role="status" aria-atomic="true">
           {observed ? <>
@@ -145,7 +153,7 @@ export default function Lookup({data, closeMenu}: {data: LookupData; closeMenu: 
                   window.dispatchEvent(new CustomEvent("jstnex:concept", {detail: result.id}));
                 }
               }}>{t.library} →</a></> :
-              <p>{t.scope}</p>}
+              <p>{t.scope.replace("{range}",years[0] + "–" + latest)}</p>}
           </>}
         </div>
         {observed && <div className="lookup-foot">

@@ -46,7 +46,17 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
   const meta = dict.countryMetrics;
   const locale = language === "zh" ? "zh-CN" : "en-US";
   const [year, setYear] = useState(years.find(y => y === params.get("year")) ?? years.at(-1) ?? "");
+  const [span,setSpan] = useState(years.slice(-10).includes(year) ? "10" : "all");
+  const visible = span === "all" ? years : years.slice(-Number(span));
+  const offset = years.length - visible.length;
   const selected = years.indexOf(year);
+  function chooseYear(next: string) {
+    if (!visible.includes(next)) setSpan("all");
+    setYear(next);
+  }
+  const plot = economies.map(e => ({...e,values:e.values.slice(offset)}));
+  const zh = language === "zh";
+  const range = years[0] + "–" + years.at(-1);
   const valueText = (value: string | null) => value === null ? meta.missing : formatMetricExact(value, locale);
 
   return (
@@ -54,9 +64,12 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
       <header className="analytics-header">
         <Link href="/global#country-directory" className="analytics-link">{t.back}</Link>
         <h1>{t.title}</h1>
-        <p>{metric ? t.scope : t.empty}</p>
+        <p>{metric ? t.scope.replace("{range}",range) : t.empty}</p>
       </header>
 
+      {params.has("year") && !years.includes(params.get("year")!) && <p role="status">
+        {zh ? `请求年份超出 ${range}，当前显示 ${year} 年。` : `Year outside ${range}. Showing ${year}.`}
+      </p>}
       {metric && <>
         <div className="trade-choices">
           <SegmentedControl label={t.measure} value={mode} onChange={setMode} options={[
@@ -69,15 +82,31 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
           <div className="analytics-trend-heading">
             <div>
               <h2 id="analytics-trend-title">{t.trend}</h2>
-              <p>{label} · {years[0]}–{years.at(-1)}</p>
+              <p>{label} · {visible[0]}–{years.at(-1)}</p>
             </div>
-            <SegmentedControl label={t.selectYear}
-              options={years.map((value) => ({ value, label: value }))} value={year} onChange={setYear} />
+            <div className="history-controls">
+              <SegmentedControl label={zh ? "时间范围" : "Time range"} value={span}
+                options={["5","10","20","all"].map(value => ({value,label:value === "all" ?
+                  (zh ? "全部" : "All") : value + (zh ? "年" : "Y")}))}
+                onChange={next => {
+                  setSpan(next);
+                  if (next !== "all" && !years.slice(-Number(next)).includes(year)) setYear(years.at(-1)!);
+                }} />
+              <select aria-label={t.selectYear} value={year} onChange={e => chooseYear(e.target.value)}
+                onKeyDown={e => {
+                  if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowUp","ArrowDown"].includes(e.key)) return;
+                  e.preventDefault();
+                  const next = years[selected + (e.key === "ArrowUp" ? 1 : -1)];
+                  if (next) chooseYear(next);
+                }}>
+                {years.slice().reverse().map(y => <option key={y}>{y}</option>)}
+              </select>
+            </div>
           </div>
           <div className="analytics-plot">
             <figure aria-labelledby="analytics-chart-caption">
               <figcaption id="analytics-chart-caption">{t.chartUnit}</figcaption>
-              <ExportChart economies={economies} years={years} selectedYear={selected} locale={locale}
+              <ExportChart economies={plot} years={visible} selectedYear={selected-offset} locale={locale}
                 onSelect={setYear} label={dict.workshop.select} />
               <ul className="analytics-legend">
                 {economies.map(({ code, name }, index) => <li key={code}>
@@ -109,11 +138,11 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
                 <Link href={`/global/${(dual ? left : code).toLowerCase()}`} className="analytics-link">{pick(name, language)}</Link>
               </th>)}
             </tr></thead>
-            <tbody>{years.map((period, index) => (
+            <tbody>{visible.map((period, index) => (
               <tr key={period} data-selected={period === year}>
                 <th scope="row">{period}</th>
                 {economies.map(({ code, values }) => <td key={code}>
-                  {valueText(values[index]).split(",").map((part, partIndex) => <Fragment key={partIndex}>
+                  {valueText(values[index+offset]).split(",").map((part, partIndex) => <Fragment key={partIndex}>
                     {partIndex > 0 && <>,<wbr /></>}{part}
                   </Fragment>)}
                 </td>)}

@@ -18,9 +18,9 @@ import LanguageSwitcher from "../ui/LanguageSwitcher";
 import { useLanguage } from "../providers/LanguageProvider";
 
 import Lookup from "./Lookup";
-import type { LookupData } from "@/lib/retrieval";
+import type { LookupPayload } from "@/lib/data/lookup";
 
-export default function Navbar({lookup}: {lookup: LookupData}) {
+export default function Navbar({lookup}: {lookup: LookupPayload}) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname(); // 当前页面路径，例如 /global
   const [isMenuOpen, setIsMenuOpen] = useState(false); // false = 手机菜单关闭

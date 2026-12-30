@@ -2,8 +2,8 @@ import type { AnalyticsSnapshot } from "@/lib/data/analytics";
 
 const WIDTH = 480;
 const HEIGHT = 214;
-const LEFT = 44;
-const RIGHT = 24;
+const LEFT = 52;
+const RIGHT = 32;
 const TOP = 12;
 const BOTTOM = 30;
 const TRILLION = 1e12;
@@ -31,6 +31,10 @@ export default function ExportChart({
   );
   const y = (value: number) => TOP + HEIGHT - TOP - BOTTOM - (HEIGHT - TOP - BOTTOM) * (value / ceiling);
 
+  const interval = Math.ceil((years.length - 1) / 4);
+  const mark = (i: number) => i === selectedYear ||
+    (Math.abs(i - selectedYear) >= interval && (i % interval === 0 || i === years.length - 1) &&
+      (i === years.length - 1 || years.length - 1 - i >= interval));
   return (
     <div className="chart-interactive">
     <svg className="export-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
@@ -42,8 +46,8 @@ export default function ExportChart({
           <text x={LEFT - 8} y={y(value)} textAnchor="end" dominantBaseline="middle">{tick.format(value)}</text>
         </g>;
       })}
-      {years.map((year, index) => (
-        <text key={year} x={x(index)} y={HEIGHT - 5} textAnchor={index === years.length - 1 && index > 0 ? "end" : "middle"}
+      {years.map((year, index) => mark(index) && (
+        <text key={year} x={x(index)} y={HEIGHT - 5} textAnchor="middle"
           className={index === selectedYear ? "export-chart-current" : undefined}>{year}</text>
       ))}
       {values.map((series, seriesIndex) => (
@@ -51,7 +55,7 @@ export default function ExportChart({
           {series.map((value, index) => {
             if (value === null || !Number.isFinite(value)) return null;
             const previous = series[index - 1];
-            const radius = index === selectedYear ? 5.5 : 3.8;
+            const radius = index === selectedYear ? 5.5 : years.length > 15 ? 2 : 3.5;
             return <g key={years[index]}>
               {previous != null && Number.isFinite(previous) && (
                 <line className="export-series-line" x1={x(index - 1)} x2={x(index)}
@@ -67,12 +71,19 @@ export default function ExportChart({
         </g>
       ))}
     </svg>
-    <div className="year-targets" role="group" aria-label={label}>
-      {years.map((year, i) => (
-        <button key={year} type="button" aria-label={label + " " + year}
-          aria-pressed={selectedYear === i} onClick={() => onSelect(year)}
-          style={{ left: x(i) / WIDTH * 100 + "%" }} />
-      ))}
+    <div className="year-targets" aria-hidden="true"
+      style={{left: LEFT / WIDTH * 100 + "%", right: RIGHT / WIDTH * 100 + "%"}}
+      onPointerMove={event => {
+        if (event.pointerType !== "mouse") return;
+        const box = event.currentTarget.getBoundingClientRect();
+        const index = Math.round((event.clientX - box.left) / box.width * (years.length-1));
+        if (years[index] && selectedYear !== index) onSelect(years[index]);
+      }}
+      onClick={event => {
+        const box = event.currentTarget.getBoundingClientRect();
+        const index = Math.round((event.clientX - box.left) / box.width * (years.length-1));
+        if (years[index]) onSelect(years[index]);
+      }} title={label}>
     </div>
     </div>
   );

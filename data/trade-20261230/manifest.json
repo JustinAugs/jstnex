@@ -1,0 +1,98 @@
+{
+  "start": 1986,
+  "end": 2024,
+  "checked": "2026-12-30",
+  "updated": "2026-12-16",
+  "files": {
+    "EXPCHN.json": {
+      "url": "https://api.worldbank.org/v2/country/CHN/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:50.428335+00:00",
+      "sha256": "944bbed093b5021cc9dae2f4016ce6d7933efb3ceb26bbdd771f4d6974a31702"
+    },
+    "EXPDEU.json": {
+      "url": "https://api.worldbank.org/v2/country/DEU/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:51.468123+00:00",
+      "sha256": "d162ea5026ee64bbbd62ce52fbe144c06ed9b7316a8d382aac4f0b35c3378817"
+    },
+    "EXPIND.json": {
+      "url": "https://api.worldbank.org/v2/country/IND/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:53.658930+00:00",
+      "sha256": "9686a7e0cb0aed9b3b3b49cef46ba08b55c0a7997870ad12d99d68273d91b8c9"
+    },
+    "EXPJPN.json": {
+      "url": "https://api.worldbank.org/v2/country/JPN/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:51.456913+00:00",
+      "sha256": "9f71a0fd2e153e9481abbabaaf16a72cbf5f12402ba818378487360851e4e5e2"
+    },
+    "EXPKOR.json": {
+      "url": "https://api.worldbank.org/v2/country/KOR/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:52.357044+00:00",
+      "sha256": "f6e18cc16abf4296461e27ddfe03f327615eaa3974367849a704663ce686cdbb"
+    },
+    "EXPSGP.json": {
+      "url": "https://api.worldbank.org/v2/country/SGP/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:52.342272+00:00",
+      "sha256": "ca40010f4d909d56a15aedde686e5214dc37a97c5e2b4d912b3f2608e7743cfb"
+    },
+    "EXPUSA.json": {
+      "url": "https://api.worldbank.org/v2/country/USA/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:50.413771+00:00",
+      "sha256": "88b559d090ed45b9c682fc9430e3364f66756c4121e94d8bf9aba2dd8a72a28f"
+    },
+    "EXPVNM.json": {
+      "url": "https://api.worldbank.org/v2/country/VNM/indicator/NE.EXP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:53.842180+00:00",
+      "sha256": "835e56df550d3fe254389030a1bfd6215815400bc9ee3e972745ae1353a88bae"
+    },
+    "IMPCHN.json": {
+      "url": "https://api.worldbank.org/v2/country/CHN/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:50.317153+00:00",
+      "sha256": "9c99a0c2849629060a0c4ff022ada585f78f13860771aba4086e3ddce56d5abc"
+    },
+    "IMPDEU.json": {
+      "url": "https://api.worldbank.org/v2/country/DEU/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:51.572400+00:00",
+      "sha256": "b87779b76c2857677eab0fb13021bf96b0cc2c4691d038ed6537d136e0786c46"
+    },
+    "IMPIND.json": {
+      "url": "https://api.worldbank.org/v2/country/IND/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:54.500784+00:00",
+      "sha256": "74c92b6c9c4c225cf868b84b322463f800955ffbb3898209a5bb13054cb812a5"
+    },
+    "IMPJPN.json": {
+      "url": "https://api.worldbank.org/v2/country/JPN/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:51.457021+00:00",
+      "sha256": "56d4c12f785f2237cb41e5fa52c166f60a6bccab8106cbc66582741ee41fbe91"
+    },
+    "IMPKOR.json": {
+      "url": "https://api.worldbank.org/v2/country/KOR/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:52.695771+00:00",
+      "sha256": "77e9eb97e61969bb676e14b8d4e58fd9bda28417435d08545061c20cd6866037"
+    },
+    "IMPSGP.json": {
+      "url": "https://api.worldbank.org/v2/country/SGP/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:52.852681+00:00",
+      "sha256": "e637d5ed3221874b0f87faebaa1d031f15b82f497eb43d456919ebe2d579a337"
+    },
+    "IMPUSA.json": {
+      "url": "https://api.worldbank.org/v2/country/USA/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:50.192277+00:00",
+      "sha256": "9d3ccc8e73af47cbae7381e95491b130602839e9edb05dfb993ac716ea9a29ac"
+    },
+    "IMPVNM.json": {
+      "url": "https://api.worldbank.org/v2/country/VNM/indicator/NE.IMP.GNFS.CD?source=2&format=json&per_page=100",
+      "utc": "2026-12-30T04:49:53.164275+00:00",
+      "sha256": "0d6b09582bb7ad786abefbd0e6e05fc5dc2f95f4e0467389f133a1d3f7a93d58"
+    },
+    "EXP-meta.json": {
+      "url": "https://api.worldbank.org/v2/indicator/NE.EXP.GNFS.CD?source=2&format=json",
+      "utc": "2026-12-30T04:47:27.382069+00:00",
+      "sha256": "add46f767587e60736449ce8b0d365258366a7306e13a2a3a8a8cd0be97a6626"
+    },
+    "IMP-meta.json": {
+      "url": "https://api.worldbank.org/v2/indicator/NE.IMP.GNFS.CD?source=2&format=json",
+      "utc": "2026-12-30T04:47:48.352881+00:00",
+      "sha256": "373f16c99c2ddc403335b69fcf547a96f84af6ab7da378a6f96864848fd6fdbf"
+    }
+  }
+}

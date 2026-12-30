@@ -201,14 +201,11 @@
 .legend-b { background:#b8491a; }
 .export-series-line { stroke-linecap:round; }
 .chart-interactive { position:relative; }
-.year-targets button {
-  position:absolute; top:0; bottom:0; transform:translateX(-50%);
-  border-radius:.6rem; cursor:pointer;
-}
-.year-targets button:is(:hover,:focus-visible) { background:#2d4b7c0b; }
-.year-targets button { width:clamp(44px, 14%, 72px); }
-.year-targets button:first-child { left: max(22px, 9.167%) !important; }
-.year-targets button:last-child { left:auto !important; right:0; transform:none; }
+.year-targets { position:absolute; top:0; bottom:0; cursor:crosshair; }
+.history-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; max-width:100%; }
+.history-controls select { padding:.55rem .75rem; border-radius:.85rem; background:var(--atlas-paper); font-weight:600; min-height:44px; }
+.history-controls .segmented-control { max-width:100%; flex-wrap:wrap; }
+.history-controls .segmented-control button { padding-inline:.75rem; }
 @media(max-width:540px) {
   .export-chart text { font-size:22px; }
   .export-chart-current { text-decoration:underline; }

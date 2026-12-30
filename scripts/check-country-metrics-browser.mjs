@@ -22,9 +22,12 @@ try {
    await section.scrollIntoViewIfNeeded();
    const text=await section.innerText();
    {
-    assert.equal(await section.locator('tbody tr').count(),3);
+    assert.equal(await section.locator('tbody tr').count(),10);
+    await section.locator('button[aria-expanded]').click();
+    assert.equal(await section.locator('tbody tr').count(),39);
+    assert.match(await section.locator('tbody tr').last().innerText(),/1986/);
     assert.match(text,/2022/);assert.match(text,/2023/);assert.match(text,/2024/);assert.match(text,/USD/);
-    assert.match(text,/CC-BY-4.0/);assert.match(text,/2026-12-29/);
+    assert.match(text,/CC-BY-4.0/);assert.match(text,/2026-12-30/);
     if(code==='cn')assert.match(text,/3,828,873,971,971.59/);
     if(code==='us')assert.match(text,/3,215,368,000,000/);
     await section.locator(".trade-tabs button").last().click();

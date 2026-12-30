@@ -38,8 +38,8 @@ export function readPublishedMetrics(): MetricSnapshot {
 
 // The previous pilot remains available for historical acceptance tests.
 export function readTradeMetrics(): MetricSnapshot {
-  const raw = readFileSync(resolve(process.cwd(), "data/trade-20261229/snapshot.json"));
-  if (createHash("sha256").update(raw).digest("hex") !== "8c3e0f6d9a6e973ec03789de1732cc6f073bbd85a4b996d72eb5d647983e8481") {
+  const raw = readFileSync(resolve(process.cwd(), "data/trade-20261230/snapshot.json"));
+  if (createHash("sha256").update(raw).digest("hex") !== "3ddf41d4d2c1cfb86c9edefcc44f77b97ecac9ebff7ce58fdea151e0f94e3542") {
     throw new Error("Trade snapshot integrity failure");
   }
   return JSON.parse(raw.toString("utf8"));

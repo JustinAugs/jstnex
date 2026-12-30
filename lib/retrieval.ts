@@ -83,8 +83,12 @@ export function answer(input: string, data: LookupData, previous: QueryContext =
   if (!parsed) return stop("unsupported");
   const {period,code} = parsed;
   const country = data.countries.find(c => c.code === code);
-  if ((code && !data.observations.some(o => o.recordId === code)) ||
-      (period && !data.observations.some(o => o.period === period))) return stop("missing");
+  if (code && !data.observations.some(o => o.recordId === code)) return stop("missing");
+  if (period && !data.observations.some(o => o.period === period)) {
+    const years = data.observations.map(o => o.period).sort();
+    if (!years.length || (period >= years[0] && period <= years.at(-1)!)) return stop("missing");
+    return {...stop("missing"), text: zh ? "年份超出已发布范围，请从列表中选择。" : "Outside the published range. Choose a year from the list."};
+  }
   if (!country || !period || (!parsed.exports && !parsed.imports)) {
     const need = !country ? "country" : !period ? "year" : "metric";
     const prompts = {

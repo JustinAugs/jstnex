@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.3.0-rc.2 — Preview
+## 1.3.0 — 39 years of trade history
+
+- [发布说明](docs/RELEASE-1.3.0.md)
 
 - 共用查询年份表，简化趋势折线和横轴刻度，精确值链接直达所选年份。
-
-## 1.3.0-rc.1 — Preview
 
 - [TASK 13](docs/TASK-13.md) 扩充至 1986–2024 年，同步贸易趋势、国家详情、查询与来源校验。
 

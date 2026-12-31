@@ -1,6 +1,6 @@
 {
   "name": "jstnex",
-  "version": "1.3.0-rc.2",
+  "version": "1.3.0",
   "private": true,
   "scripts": {
     "dev": "NEXT_TELEMETRY_DISABLED=1 next dev",

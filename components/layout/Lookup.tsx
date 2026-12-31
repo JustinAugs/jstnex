@@ -3,7 +3,7 @@
 import { useInteractive } from "../providers/useInteractive";
 import {useTrade} from "@/components/providers/TradeProvider";
 import {Calculation, amount, insightUrl} from "@/components/analytics/TradeInsights";
-import {PairSources, PairSummary, pairUrl} from "@/components/analytics/PairInsights";
+import {PairSources, PairSummary, pairUrl} from "@/components/analytics/PairSummary";
 import {compareTrade, derivedLabels} from "@/lib/data/trade-derived";
 import { useEffect, useRef, useState } from "react";
 import { lookupAnswer } from "@/lib/retrieval";
@@ -19,11 +19,39 @@ function Lens() {
 
 export default function Lookup({closeMenu}: {closeMenu: () => void}) {
   const interactive = useInteractive();
+  const {dict:{lookup:t}}=useLanguage();
+  const [opened,setOpened]=useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (e.isComposing || e.repeat || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k") return;
+      const active=document.querySelector("dialog[open]");
+      if (active && !active.matches(".trade-lookup")) return;
+      e.preventDefault();
+      if (active) active.querySelector<HTMLInputElement>("input[type=search]")?.select();
+      else trigger.current?.click();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+
+  return <>
+    <button ref={trigger} type="button" className="lookup-open" disabled={!interactive} aria-label={t.title} aria-haspopup="dialog"
+      aria-keyshortcuts="Control+k Meta+k" title={t.title + " (⌘/Ctrl K)"} onClick={() => {
+        closeMenu();
+        trigger.current?.focus({preventScroll:true});
+        setOpened(true);
+      }}><Lens/><span>{t.open}</span></button>
+    {opened && <LookupDialog onDismiss={()=>setOpened(false)}/>}
+  </>;
+}
+
+// Mount only on demand. Keep the trigger synchronous even on slow connections.
+function LookupDialog({onDismiss}:{onDismiss:()=>void}) {
   const {data,calculate}=useTrade();
   const {language, dict: {lookup: t}} = useLanguage();
   const {paused} = useMotion();
   const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [empty, setEmpty] = useState(false);
@@ -71,34 +99,13 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
     setQuery("");
   };
   const prompt = result.status === "clarify" ? ({country:t.askCountry, year:t.askYear, metric:needsDirection ? (zh?"要查出口同比还是进口同比？":"Export YoY or import YoY?") : t.askMetric})[result.need] : "";
-  useEffect(() => {
-    function shortcut(e: KeyboardEvent) {
-      if (e.isComposing || e.repeat || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k") return;
-      if (document.querySelector("dialog[open]") && !dialog.current?.open) return;
-      e.preventDefault();
-      if (dialog.current?.open) input.current?.select();
-      else trigger.current?.click();
-    }
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
-  }, []);
-
-  return <>
-    <button ref={trigger} type="button" className="lookup-open" disabled={!interactive} aria-label={t.title} aria-haspopup="dialog"
-      aria-keyshortcuts="Control+k Meta+k" title={t.title + " (⌘/Ctrl K)"} onClick={() => {
-        closeMenu();
-        trigger.current?.focus({preventScroll:true});
-        setCode("CN"); setYear(latest); setReply(null); setEmpty(false); setQuery("");
-        dialog.current?.querySelector("details")?.removeAttribute("open");
-        dialog.current?.showModal();
-        input.current?.focus();
-      }}><Lens/><span>{t.open}</span></button>
+  useEffect(()=>{
+    dialog.current?.showModal();
+    input.current?.focus();
+  },[]);
+  return (
     <dialog className="trade-lookup" ref={dialog} aria-labelledby="lookup-title" data-paused={paused}
-      onClose={() => {
-        if (dialog.current?.open) return;
-        setCode("CN"); setYear(latest); setReply(null); setEmpty(false); setQuery("");
-        dialog.current?.querySelector("details")?.removeAttribute("open");
-      }}
+      onClose={onDismiss}
       onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
       <div className="lookup-body">
         <div className="lookup-top">
@@ -210,5 +217,5 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
         </div>}
       </div>
     </dialog>
-  </>;
+  );
 }

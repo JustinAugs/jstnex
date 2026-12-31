@@ -1,13 +1,14 @@
 "use client";
 
-import { Fragment, useState, useSyncExternalStore } from "react";
+import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { formatMetricExact } from "@/lib/format-metric";
 import { pick } from "@/lib/i18n";
 import type { AnalyticsSnapshot } from "@/lib/data/analytics";
-import PairInsights, {pairKinds} from "./PairInsights";
+import PairInsights from "./PairInsights";
+import {pairKinds} from "./PairSummary";
 import TradeInsights from "./TradeInsights";
 import ExportChart from "./ExportChart";
 import CoverageMap from "./CoverageMap";
@@ -30,6 +31,9 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
   const [right, setRight] = useState(partner?.code ?? (initial === "US" ? "CN" : "US"));
   const invalidPair=params.has("compare") && (!partner || params.get("country")!==initial ||
     ["country","compare","year","metric","span","flow"].some(key=>params.getAll(key).length>1) ||
+    (params.has("flow") && !["exports","imports"].includes(params.get("flow")!)) ||
+    (params.has("span") && !["5","10","20","all"].includes(params.get("span")!)) ||
+    (params.has("year") && !snapshot.years.includes(params.get("year")!)) ||
     (params.has("metric") && !pairKinds.some(k=>k===params.get("metric"))));
   const [pair,setPair]=useState(!!partner && !invalidPair);
   const [kind,setKind]=useState(pairKinds.find(k=>k===params.get("metric"))??"balance");
@@ -58,7 +62,7 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
   const [span,setSpan] = useState(requested && ["5","10","20","all"].includes(requested) &&
     (requested==="all" || years.slice(-Number(requested)).includes(year)) ? requested :
     years.slice(-10).includes(year) ? "10" : "all");
-  const visible = span === "all" ? years : years.slice(-Number(span));
+  const visible = useMemo(()=>span === "all" ? years : years.slice(-Number(span)), [span,years]);
   const offset = years.length - visible.length;
   const selected = years.indexOf(year);
   function chooseSpan(next: string) {

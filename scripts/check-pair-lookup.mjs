@@ -50,3 +50,8 @@ assert.equal(ask("What is the difference between China and US export growth in 2
 assert.equal(ask("IN vs US export growth 2024").a,"IN");
 assert.equal(ask("China and IN import growth in 2024").b,"IN");
 assert.match(ask("China exports to Japan 2024").text,/Bilateral/);
+assert.equal(ask("What is the gap in export YoY growth between China and the US in 2024?").kind,"exportYoY");
+assert.equal(ask("US vs Japan import year-over-year growth rate in 2024").kind,"importYoY");
+for (const q of ["换成出口同比多少美元","2023年和2024年","import growth in EUR","2024 GDP","2024 export growth for France"]) {
+  assert.equal(ask(q,first).status,"unsupported",q);
+}

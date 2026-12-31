@@ -1,56 +1,15 @@
 "use client";
 
-import {useState} from "react";
+import {useMemo, useState} from "react";
 import {useLanguage} from "@/components/providers/LanguageProvider";
 import {useTrade} from "@/components/providers/TradeProvider";
-import {compareTrade, comparisonLabels, derivedLabels, type DerivedKind} from "@/lib/data/trade-derived";
-import {formatMetricExact} from "@/lib/format-metric";
-import {amount, Calculation} from "./TradeInsights";
-
-export const pairKinds:DerivedKind[]=["balance","exportYoY","importYoY"];
-type Pair = ReturnType<typeof compareTrade>;
-type Language = "en"|"zh";
-export function pairUrl(a:string,b:string,year:string,kind:DerivedKind,flow=kind==="importYoY"?"imports":"exports",span?:string) {
-  const params=new URLSearchParams({country:a,compare:b,flow,year,metric:kind});
-  if(span) params.set("span",span);
-  return "/analytics?"+params+"#trade-insights";
-}
-
-export function PairSummary({result:r}:{result:Pair}) {
-  const {language:l}=useLanguage();
-  const {data}=useTrade();
-  const name=(code:string)=>data.countries.find(c=>c.code===code)?.name[l];
-  if(r.status==="sameEconomy") return <p>{comparisonLabels.sameEconomy[l]}</p>;
-  const sign=r.status!=="calculated"||r.display==="0.00"?"":r.display.startsWith("-")?"−":"+";
-  return <div className="pair-values" data-kind={r.kind} aria-live="polite">
-    <div><span>{name(r.leftCode)} − {name(r.rightCode)}</span>
-      <strong>{r.status==="calculated" ? <>{sign}{formatMetricExact(r.display.replace(/^-/,""),l)} <small>{r.unit==="pp"?comparisonLabels.pp[l]:"USD"}</small></> :
-        r.status==="unavailable" && r.left.status==="noPreviousYear" && r.right.status==="noPreviousYear"
-          ? derivedLabels.noPreviousYear[l] : comparisonLabels[r.status][l]}</strong></div>
-    {[r.left,r.right].map(side=><div key={side.country}>
-      <span>{name(side.country)}</span><strong>{amount(side,l)}</strong>
-    </div>)}
-  </div>;
-}
-
-export function PairSources({result:r}:{result:Pair}) {
-  const {language:l}=useLanguage();
-  const {data}=useTrade();
-  if(r.status==="sameEconomy") return null;
-  return <details className="formula">
-    <summary>{l==="zh"?"两国计算依据与来源":"Calculations and sources"}</summary>
-    <p>{l==="zh"?"按两国各自对全球的未舍入数值相减，最后保留两位小数。":"Each economy’s worldwide figure is used at full precision. Only the final difference is rounded to two decimals."}</p>
-    {[r.left,r.right].map(side=><div key={side.country}>
-      <b>{data.countries.find(c=>c.code===side.country)?.name[l]} · {amount(side,l)}</b>
-      <Calculation result={side}/>
-    </div>)}
-  </details>;
-}
+import {compareTrade, derivedLabels, type DerivedKind} from "@/lib/data/trade-derived";
+import {PairSources, PairSummary, pairKinds, pairUrl} from "./PairSummary";
 
 type Props={a:string;b:string;kind:DerivedKind;setKind:(k:DerivedKind)=>void;
   years:string[];year:string;setYear:(year:string)=>void;span:string;setSpan:(value:string)=>void;flow:string;swap:()=>void};
 
-function copyLabel(state:string,l:Language) {
+function copyLabel(state:string,l:"en"|"zh") {
   if(state==="ok") return l==="zh"?"已复制":"Copied";
   return l==="zh"?"复制比较链接":"Copy comparison link";
 }
@@ -59,10 +18,12 @@ export default function PairInsights({a,b,year,years,kind,setKind,setYear,span,s
   const {language:l}=useLanguage();
   const zh=l==="zh";
   const {data,calculate}=useTrade();
-  const rows=years.map(y=>compareTrade(calculate,a,b,y,kind));
-  const selected=years.indexOf(year);
+  const rows=useMemo(()=>years.map(y=>compareTrade(calculate,a,b,y,kind)),[a,b,calculate,kind,years]);
+  const [hover,setHover]=useState<string|null>(null);
+  const preview=hover && years.includes(hover) ? hover : year;
+  const selected=years.indexOf(preview);
   const current=rows[selected];
-  const [copied,setCopied]=useState("");
+
   const url=pairUrl(a,b,year,kind,flow,span);
   const divider=kind==="balance"?1e9:1;
   const series=(key:"left"|"right")=>rows.map(r=>{
@@ -92,6 +53,7 @@ export default function PairInsights({a,b,year,years,kind,setKind,setYear,span,s
       {k==="balance"?(zh?"贸易差额":"Balance"):derivedLabels[k][l]}
     </button>)}</div>
     <PairSummary result={current}/>
+    {preview!==year && <span className="sr-only">{preview}</span>}
     <div className="pair-scale">
       <div className="insight-caption">{derivedLabels[kind][l]} · {unit}</div>
       <select aria-label={zh?"比较时间范围":"Comparison range"} value={span} onChange={e=>setSpan(e.target.value)}>
@@ -113,25 +75,36 @@ export default function PairInsights({a,b,year,years,kind,setKind,setYear,span,s
         const v=line[selected];
         return v!==null && <i key={j} style={{left:x(selected)/10+"%",top:y(v)/2+"%"}}/>;
       })}
-      <input type="range" min={0} max={years.length-1} value={selected}
+      <input type="range" min={0} max={years.length-1} value={years.indexOf(year)}
         aria-label={zh?"图表年份":"Chart year"} aria-valuetext={year}
-        onChange={e=>setYear(years[Number(e.target.value)])}
+        onChange={e=>{ setHover(null); setYear(years[Number(e.target.value)]); }}
+        onPointerLeave={()=>setHover(null)}
+        onPointerCancel={()=>setHover(null)}
+        onKeyDown={()=>setHover(null)}
         onPointerMove={e=>{
-          if(e.pointerType!=="mouse") return;
+          if(e.pointerType!=="mouse" || e.buttons) return;
           const box=e.currentTarget.getBoundingClientRect();
           const next=years[Math.round((e.clientX-box.left)/box.width*(years.length-1))];
-          if(next && next!==year) setYear(next);
+          if(next) setHover(next);
         }}/>
     </div>
-    <div className="bar-years"><span>{years[0]}</span><strong>{year}</strong><span>{years.at(-1)}</span></div>
+    <div className="bar-years"><span>{years[0]}</span><strong>{preview===year?year:(zh?"预览 ":"Preview ")+preview}</strong><span>{years.at(-1)}</span></div>
     <p className="pair-note">{zh?"两国各自对全球的指标，差值按未舍入数值计算。":"Worldwide figures for each economy. Differences use unrounded values."}</p>
     <div className="insight-end">
-      <PairSources result={current}/>
-      <button className="pair-copy" aria-live="polite" onClick={async()=>{
-        try {await navigator.clipboard.writeText(new URL(url,location.origin).href);setCopied(url);}
-        catch {setCopied("manual");}
-      }}>{copyLabel(copied===url?"ok":"",l)}</button>
-      {copied==="manual"&&<a href={url}>{zh?"打开可分享链接":"Open shareable link"} ↗</a>}
+      <PairSources result={rows[years.indexOf(year)]}/>
+      <CopyLink key={url} url={url}/>
     </div>
   </section>;
+}
+
+function CopyLink({url}:{url:string}) {
+  const {language:l}=useLanguage();
+  const [state,setState]=useState("");
+  return <>
+    <button className="pair-copy" aria-live="polite" onClick={async()=>{
+      try { await navigator.clipboard.writeText(new URL(url,location.origin).href); setState("ok"); }
+      catch { setState("manual"); }
+    }}>{copyLabel(state,l)}</button>
+    {state==="manual"&&<a href={url}>{l==="zh"?"打开可分享链接":"Open shareable link"} ↗</a>}
+  </>;
 }

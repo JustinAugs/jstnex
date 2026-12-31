@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0-rc.1 — Economy comparisons (preview)
+
+- Compare worldwide trade balances or annual growth for two economies on a shared scale. Swap the order, inspect sources and copy a link to the selected year.
+- Ask bilingual follow-ups, replace either economy or change the metric. See [verification](docs/TASK-15.04.md).
+
 ## 1.4.0 — Trade insights
 
 - [发布说明](docs/RELEASE-1.4.0.md)

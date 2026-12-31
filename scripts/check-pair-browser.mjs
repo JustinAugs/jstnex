@@ -46,6 +46,12 @@ for(const engine of [chromium,webkit,firefox]){
       assert.equal(await panel.locator("details a").count(),6);
       await overflow(panel);
       await panel.locator("summary").first().click();
+      const slider=panel.locator("input[type=range]");
+      await slider.hover({position:{x:2,y:8}});
+      await panel.locator(".bar-years strong").filter({hasText:"2020"}).waitFor();
+      assert.equal(await date.inputValue(),"2024");
+      await panel.locator(".pair-copy").hover();
+      await read(panel,"+3.39");
       await panel.locator(".pair-copy").click();
       const fallback=panel.locator(".insight-end > a");
       await p.waitForFunction(()=>document.querySelector(".insight-end > a")||
@@ -93,9 +99,12 @@ for(const engine of [chromium,webkit,firefox]){
       await overflow(p.locator("html"));
       if(folder&&engine===chromium)await panel.screenshot({path:folder+"/pair-"+width+lang+".png"});
       if(width===1440){
-        await p.goto(base+"/analytics?country=CN&compare=CN&year=2024");
-        await p.locator(".analytics-page > [role=status]").waitFor();
-        assert.equal(await panel.count(),0);
+        for (const query of ["compare=CN","compare=US&flow=bogus","compare=US&span=999",
+          "compare=US&metric=gdp","compare=US&year=2040","compare=JP&compare=US"]) {
+          await p.goto(base+"/analytics?country=CN&"+query);
+          await p.locator(".analytics-page > [role=status]").first().waitFor();
+          assert.equal(await panel.count(),0);
+        }
       }
       assert.deepEqual(errors,[]);
       console.log(engine.name(),width,lang,"passed");

@@ -190,9 +190,9 @@ function pairQuestion(q:string, data:LookupData, prior:PairQuery|undefined, zh:b
     rest=rest.replace(/\s+/g," ").trim()
       .replace(/^(?:请问|请|帮我)?(?:比较一下|比较|对比|换成|改查|改成|那)?\s*的?\s*/,"")
       .replace(/(?:相差多少(?:个百分点|美元)?|差多少(?:个百分点|美元)?|有何差异|有何区别|差异|呢)$/,"").trim()
-      .replace(/^(?:what (?:is|was) the difference (?:in|between)|compare|what about|how about|switch to|change to)\b/,"").trim()
+      .replace(/^(?:compare|what about|how about|switch to|change to)\b/,"").trim()
       .replace(/^(?:between|for|of)$/,"");
-    if (rest || (kind!=="balance" && /美元/.test(q))) return pair ? reject() : undefined;
+    if (rest || (kind!=="balance" && /美元/.test(q))) return reject();
   }
   if (!a || !b) return reject();
   if (a===b) return stop("请选择两个不同的经济体。","Choose two different economies.");
@@ -211,7 +211,10 @@ export function lookupAnswer(input:string, data:LookupData, previous:Follow, loc
   const q = clean(input.trim().replace(/^IN(?=\s+(?:\d{4}\b|vs\b|and\b))/,"India")
     .replace(/\b(vs\.?|and|with) IN\b/gi,(match,join)=>match.endsWith("IN") ? join+" India" : match)).replace(/\s+/g," ");
   if (!q || q.length>220 || /编造|虚构|伪造|\b(?:invent|fabricate|make up|fake)\b/.test(q)) return raw();
-  const pairText=q.replace(/(\d{4})\s+年/g,"$1年").replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,"");
+  const pairText=q
+    .replace(/^(?:what (?:is|was) the (?:gap|difference) (?:in|between) )/,"compare ")
+    .replace(/(imports?|exports?) (?:yoy|year[- ]over[- ]year) growth(?: rate)?\b/g,"$1 growth")
+    .replace(/(\d{4})\s+年/g,"$1年").replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,"");
   const comparison = pairQuestion(pairText,data,previous.pair,locale==="zh");
   if (comparison) return comparison;
   const balance = /(?:货物与服务)?贸易(?:差额|顺差|逆差)|顺差|逆差|\btrade (?:balance|surplus|deficit)\b/;

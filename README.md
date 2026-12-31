@@ -11,6 +11,8 @@ It is built in public, one task at a time, by one student learning to code.
 
 > **Production · v1.4.0** — [39 years of trade history](docs/TASK-13.md), 624 observations across eight economies, 1986–2024.
 
+> **Preview · v1.5.0-rc.1** — [Compare two economies](docs/TASK-15.04.md). Try “Compare China and the US export growth in 2024” or “中国和美国2024年进口同比相差多少？”
+
 > [Explore trade balances and annual changes](https://jstnex.vercel.app/analytics). Try “US export growth in 2024” or “中国2024年贸易差额”.
 
 > Use ⌘K or Ctrl+K for bilingual lookup, follow-ups and direct concept links. Compare annual imports and exports in [Trade trends](/app/analytics/page.tsx). Questions stay in the browser.
@@ -255,6 +257,7 @@ numbers. Version ranges below are roadmap targets. See the [release notes](docs/
 | 12   | Bilingual retrieval and trade comparisons | v1.2.1 | Released, generation deferred     |
 | 13   | Trade history and selectable ranges | v1.3.0 | Released |
 | 14   | Trade balances, annual growth and bilingual follow-ups | v1.4.0 | Released |
+| 15   | Two-economy charts, comparison queries and sharing | v1.5.0-rc.1 | Candidate |
 
 TASK 01–06 delivered the five-page MVP (the **V1 — Structure** phase). TASK 07
 closed out that work: **07.01** audited the Global page, **07.02** implemented

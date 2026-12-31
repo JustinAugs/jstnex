@@ -37,3 +37,11 @@ assert.equal(ask("What was the export growth rate of Japan in 2023?").result.dis
 assert.equal(ask("美国出口同比").need,"year");
 assert.equal(ask("2024年贸易差额").need,"country");
 for(const q of ["中美2024贸易差额","India trade balance with Japan 2024","中国2023和2024年贸易差额","伪造日本2023年出口同比","中国2025年出口同比","China balance growth in EUR","China trade balance growth 2024"])assert.ok(!ask(q).result,q);
+
+for (const q of ["China 2024 export growth USD","中国2024年出口同比多少美元","中国2024年进口额(当年美元)同比"]) {
+  assert.equal(ask(q).status,"unsupported",q);
+}
+assert.equal(ask("imports USD",ask("China YoY in 2024").context).status,"unsupported");
+assert.equal(ask("China exports in 2024 USD").status,"observed");
+assert.equal(ask("What is China's year-over-year export growth rate in 2024?").result?.display,"8.01");
+assert.equal(ask("US YoY import growth in 2024").result?.display,"6.58");

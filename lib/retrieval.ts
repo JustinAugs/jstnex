@@ -142,11 +142,15 @@ export function lookupAnswer(input:string, data:LookupData, previous:Follow, loc
   if (isBalance && (isGrowth || direction)) return reject();
   const follow = /^(?:那|换成|改成|改查|换到|再看|what about |how about |and |switch to |change to )|呢$/.test(q);
   const inherited = previous.analysis;
+  // A percentage cannot answer a request for an absolute dollar amount.
+  if ((isGrowth || (!isBalance && inherited==="growth")) && /美元|\busd\b/.test(q)) return reject();
   if (!isBalance && !isGrowth && (!inherited || (direction && inherited !== "growth"))) return raw();
   let text = q.replace(/^改查/,"换成").replace(/^what is /,"what was ")
     .replace(/^what was the /,"what was ").replace(/(\d{4}年)的/g,"$1");
   if (isBalance) text = text.replace(balance,"出口额");
-  if (isGrowth) text = text.replace(growth,direction ? "" : "出口额").replace(/\s+/g," ").trim();
+  if (isGrowth) text = text
+    .replace(/\b(?:yoy|year[- ]over[- ]year) (imports?|exports?) growth(?: rate)?\b/, "$1 growth")
+    .replace(growth,direction ? "" : "出口额").replace(/\s+/g," ").trim();
   const metricOnly = !/\d/.test(q) && /^(?:进口|出口|贸易差额|贸易逆差|贸易顺差|同比|imports?|exports?|trade balance|yoy)/.test(q);
   const ctx = {...previous,pending:!!previous.pending || follow || (metricOnly && !!previous.code)};
   if (isGrowth) text=text.replace(/\s+(?:of|for)\s+(?=imports?|exports?)/," ").replace(/^(imports?|exports?) (?:of|for) /,"$1 ");

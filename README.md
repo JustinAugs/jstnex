@@ -11,6 +11,8 @@ It is built in public, one task at a time, by one student learning to code.
 
 > **Production · v1.3.0** — [39 years of trade history](docs/TASK-13.md), 624 observations across eight economies, 1986–2024.
 
+> **Preview · v1.4.0-rc.1** — [Trade balances and annual changes](docs/TASK-14.04.md). Try “US export growth in 2024” or “中国2024年贸易差额”.
+
 > Use ⌘K or Ctrl+K for bilingual lookup, follow-ups and direct concept links. Compare annual imports and exports in [Trade trends](/app/analytics/page.tsx). Questions stay in the browser.
 > The v1.2.0 pilot covers China and the US. Version 1.2.1 uses a separate [verified WDI snapshot](docs/TASK-12.04.md) with 48 observations across eight economies, two indicators and three years (2022–2024). Physical phone testing is pending.
 > See the [release notes](docs/RELEASE-1.3.0.md).
@@ -252,6 +254,7 @@ numbers. Version ranges below are roadmap targets. See the [release notes](docs/
 | H06  | Interactive port atlas and visual refinement | v1.2.0 | Included in v1.2.0 |
 | 12   | Bilingual retrieval and trade comparisons | v1.2.1 | Released, generation deferred     |
 | 13   | Trade history and selectable ranges | v1.3.0 | Released |
+| 14   | Trade balances, annual growth and bilingual follow-ups | v1.4.0-rc.1 | Candidate |
 
 TASK 01–06 delivered the five-page MVP (the **V1 — Structure** phase). TASK 07
 closed out that work: **07.01** audited the Global page, **07.02** implemented

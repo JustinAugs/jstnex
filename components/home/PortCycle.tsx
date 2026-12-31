@@ -1,3 +1,4 @@
+import { useInteractive } from "../providers/useInteractive";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../providers/LanguageProvider";
@@ -11,6 +12,7 @@ const source = "/images/atlas-port-h06/";
 
 export default function PortCycle({ caption }: { caption: string }) {
   const { dict: { hero: { cycle } } } = useLanguage();
+  const interactive = useInteractive();
   const { paused, setPaused } = useMotion();
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -82,7 +84,7 @@ export default function PortCycle({ caption }: { caption: string }) {
       <canvas width={260} height={320} ref={canvas} hidden={!ready} aria-hidden="true" />
       </div>
       </div>
-      <button className="port-zoom" type="button" aria-pressed={zoom} aria-label={zoom ? cycle.wide : cycle.zoom}
+      <button className="port-zoom" disabled={!interactive} type="button" aria-pressed={zoom} aria-label={zoom ? cycle.wide : cycle.zoom}
         onClick={() => setZoom(!zoom)}>
         <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"
           fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

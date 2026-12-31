@@ -105,3 +105,39 @@ export function createTradeCalculator(data: MetricSnapshot) {
     } as const;
   };
 }
+
+export const comparisonLabels = {
+  sameEconomy: { zh: "请选择两个不同的经济体", en: "Choose two different economies" },
+  unavailable: { zh: "缺少可比较的数值", en: "Comparable values unavailable" },
+  incompatible: { zh: "两组数据的来源批次或更新时间不一致", en: "Source batches or update dates differ" },
+  pp: { zh: "个百分点", en: "percentage points" },
+} as const;
+
+/** Compare two economies' worldwide totals or rates, never bilateral trade. */
+export function compareTrade(
+  calculate: ReturnType<typeof createTradeCalculator>,
+  leftCode: string, rightCode: string, year: string, kind: DerivedKind,
+) {
+  const key = { leftCode, rightCode, year, kind };
+  if (leftCode === rightCode) return { ...key, status: "sameEconomy" } as const;
+  const left = calculate(leftCode, year, kind);
+  const right = calculate(rightCode, year, kind);
+  if (left.status !== "calculated" || right.status !== "calculated")
+    return { ...key, status: "unavailable", left, right } as const;
+
+  // Match the respective export/import batches, which are distinct from each other.
+  if (left.inputs.some((row, i) => row.batchId !== right.inputs[i].batchId ||
+      row.upstreamDatasetUpdatedAt !== right.inputs[i].upstreamDatasetUpdatedAt))
+    return { ...key, status: "incompatible", left, right } as const;
+
+  const a = left.exact, b = right.exact;
+  const ad = BigInt(a.denominator), bd = BigInt(b.denominator);
+  const n = BigInt(a.numerator) * bd - BigInt(b.numerator) * ad;
+  const d = ad * bd;
+  return {
+    ...key, status: "calculated", left, right, unit: kind === "balance" ? "USD" : "pp",
+    direction: n > zero ? "higher" : n < zero ? "lower" : "equal",
+    exact: { numerator: String(n), denominator: String(d) },
+    display: display(n, d),
+  } as const;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useInteractive } from "../providers/useInteractive";
 import {useTrade} from "@/components/providers/TradeProvider";
 import {Calculation, amount, insightUrl} from "@/components/analytics/TradeInsights";
 import {derivedLabels} from "@/lib/data/trade-derived";
@@ -16,6 +17,7 @@ function Lens() {
 }
 
 export default function Lookup({closeMenu}: {closeMenu: () => void}) {
+  const interactive = useInteractive();
   const {data,calculate}=useTrade();
   const {language, dict: {lookup: t}} = useLanguage();
   const {paused} = useMotion();
@@ -79,7 +81,7 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
   }, []);
 
   return <>
-    <button ref={trigger} type="button" className="lookup-open" aria-label={t.title} aria-haspopup="dialog"
+    <button ref={trigger} type="button" className="lookup-open" disabled={!interactive} aria-label={t.title} aria-haspopup="dialog"
       aria-keyshortcuts="Control+k Meta+k" title={t.title + " (⌘/Ctrl K)"} onClick={() => {
         closeMenu();
         trigger.current?.focus({preventScroll:true});

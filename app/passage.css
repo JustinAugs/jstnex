@@ -310,3 +310,12 @@ body .interior-tools .result-workspace {
 }
 body .interior-atlas .atlas-illustration figcaption,
 body .port-study figcaption { text-wrap:balance; }
+
+:is(.lookup-open, .tide-switch, .port-zoom):disabled {
+  cursor: progress;
+  opacity: .55;
+}
+/* A paused scene should change zoom immediately, even when transitions are throttled. */
+body:has(.tide-switch[data-paused=true]) .port-window .harbor-stage {
+  transition: none;
+}

@@ -7,6 +7,7 @@
     "build": "npm run validate:data && NEXT_TELEMETRY_DISABLED=1 next build",
     "start": "NEXT_TELEMETRY_DISABLED=1 next start",
     "lint": "eslint",
+    "check:comparison": "npm run check:derived && node scripts/check-comparison.mjs",
     "check:derived": "python3 scripts/check-trade.py && node scripts/check-derived.mjs",
     "validate:data": "node scripts/validate-data.mjs && python3 scripts/check-trade.py"
   },

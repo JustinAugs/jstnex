@@ -1,5 +1,6 @@
 "use client";
 
+import { useInteractive } from "../providers/useInteractive";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import RouteArt, { lanes } from "./RouteArt";
 import { usePathname } from "next/navigation";
@@ -19,11 +20,12 @@ export function useMotion() {
 }
 
 export function MotionSwitch() {
+  const interactive = useInteractive();
   const {paused, setPaused} = useMotion();
   const {language} = useLanguage();
   const label = language === "zh" ? (paused ? "继续场景动画" : "暂停场景动画")
     : (paused ? "Resume scene animation" : "Pause scene animation");
-  return <button type="button" className="tide-switch" data-paused={paused}
+  return <button type="button" className="tide-switch" disabled={!interactive} data-paused={paused}
     aria-label={label} title={label} onClick={() => setPaused(!paused)}>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
       <path d={paused ? "M4 2 14 8 4 14Z" : "M3 2H6V14H3Z M10 2H13V14H10Z"}/>

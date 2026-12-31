@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.4.0-rc.1 — Trade insights (preview)
+## 1.4.0 — Trade insights
+
+- [发布说明](docs/RELEASE-1.4.0.md)
 
 - Compare annual trade balances and import or export growth in analytics and country views. Inspect the underlying amounts and sources.
 - Ask bilingual follow-ups and open the matching chart. The first year has no growth rate. See [verification](docs/TASK-14.04.md).

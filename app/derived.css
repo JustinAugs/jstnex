@@ -34,3 +34,65 @@
 .bar-years strong {order:3;width:100%;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){.insight-tabs button{transition:none}}
+
+/* The difference leads. Solid blue and dashed copper follow the economy order. */
+.pair-toggle,.pair-swap,.pair-copy,.pair-tabs button,.pair-controls button {
+  cursor:pointer;color:#164f84;font-size:.92rem;font-weight:600;min-height:42px;
+}
+.pair-toggle {margin-inline-start:auto;border-bottom:1px solid #86a6c1}
+.pair-swap {margin-left:auto;padding:0 .55rem}
+.pair-copy {text-decoration:underline;text-underline-offset:3px}
+:is(.pair-toggle,.pair-swap,.pair-copy,.pair-tabs button,.pair-controls button):hover {color:#92360f}
+.pair-tabs {display:flex;gap:clamp(.65rem,3vw,2rem);border-bottom:1px solid #ccdbe6;margin:.45rem 0 1rem}
+.pair-tabs button {color:#465e76;border-bottom:3px solid transparent}
+.pair-tabs button[aria-pressed=true] {color:var(--sound);border-color:#1c669e}
+.pair-values {display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:1rem;margin:.8rem 0 1.15rem;font-variant-numeric:tabular-nums}
+.pair-values span {display:block;color:#465e76;font-size:.92rem}
+.pair-values strong {font-size:clamp(1rem,1.45vw,1.35rem);font-weight:600;overflow-wrap:anywhere}
+.pair-values div:first-child strong {font-size:clamp(1.25rem,2.1vw,2rem);line-height:1.3}
+.pair-values small {font-size:.93rem;color:#425a71;white-space:nowrap}
+.pair-values div:not(:first-child) span:before {content:"";display:inline-block;width:1.45rem;border-top:3px solid #1c669e;margin-right:.42rem;vertical-align:middle}
+.pair-values div:last-child span:before {border-color:#b44b19;border-top-style:dashed}
+.pair-plot {height:clamp(10rem,20vw,15rem);margin:1.25rem .6rem 1.1rem 3.1rem;position:relative}
+.pair-plot span {position:absolute;inset-inline:0;border-top:1px solid #e1e9ef;line-height:0;color:#52657a}
+.pair-plot span[data-zero=true] {border-color:#879cb0}
+.pair-plot span b {position:absolute;right:calc(100% + .45rem);font-size:.76rem;font-weight:500;text-indent:0}
+.pair-plot svg,.pair-plot input {position:absolute;inset:0;width:100%;height:100%}
+.pair-plot svg {overflow:visible}
+.pair-plot i {position:absolute;width:12px;height:12px;transform:translate(-50%,-50%);border-radius:50%;background:#1c669e;border:2px solid white}
+.pair-plot i+i {background:#b44b19;border-radius:2px}
+.pair-plot input {opacity:0;cursor:crosshair;margin:0}
+.pair-plot:focus-within {outline:2px solid #1c669e;outline-offset:6px}
+.pair-note {font-size:.85rem;color:#465e76;margin-top:.6rem}
+.formula>div {margin-top:.85rem}
+.pair-controls>div {flex-wrap:wrap}
+.trade-lookup .pair-values {grid-template-columns:1fr 1fr;gap:.55rem}
+.trade-lookup .pair-values>div:first-child {grid-column:1/-1}
+.trade-lookup .pair-values strong {font-size:1rem}
+@media(max-width:960px){
+  .pair-values {grid-template-columns:1fr 1fr;gap:.7rem}
+  .pair-values>div:first-child {grid-column:1/-1}
+  .pair-toggle {margin-inline-start:0}
+}
+@media(max-width:560px){
+  .pair-panel .insight-head h2 {width:100%}
+  .pair-swap {margin:0;padding:0}
+  .pair-tabs button {flex:1;font-size:.84rem}
+  .pair-panel .bar-years strong {width:auto;order:0}
+  .pair-controls>div {gap:.25rem}
+  .pair-values[data-kind] {grid-template-columns:1fr}
+  .pair-values[data-kind] div:not(:first-child) {display:flex;justify-content:space-between;gap:.2rem;flex-wrap:wrap}
+}
+
+.analytics-page .trade-choices {margin-block:.35rem 0}
+.pair-scale {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem}
+.pair-scale select {padding:.3rem .45rem;color:#164f84;cursor:pointer;font-size:.9rem;min-height:38px}
+.pair-values[data-kind=balance] strong {font-size:clamp(.93rem,1.35vw,1.25rem)}
+.pair-values[data-kind=balance] div:first-child strong {font-size:clamp(1rem,1.85vw,1.65rem)}
+.formula>div>.formula {margin-top:.25rem}
+@media(max-width:760px){
+  .analytics-page:has(.pair-panel) {gap:1.15rem}
+  .pair-toggle {min-height:38px}
+  .pair-values span {font-size:.86rem}
+  .pair-scale {column-gap:.4rem}
+}

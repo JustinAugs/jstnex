@@ -125,13 +125,95 @@ export function answer(input: string, data: LookupData, previous: QueryContext =
 
 type DerivedKind = import("./data/trade-derived").DerivedKind;
 type Calculator = ReturnType<typeof import("./data/trade-derived").createTradeCalculator>;
-type Follow = QueryContext & { analysis?: DerivedKind | "growth" };
+export type PairQuery = { a:string; b:string; year?:string; kind?:DerivedKind };
+type Follow = QueryContext & { analysis?: DerivedKind | "growth"; pair?: PairQuery };
+
+function pairQuestion(q:string, data:LookupData, prior:PairQuery|undefined, zh:boolean) {
+  const stop = (cn:string,en:string) => ({status:"unsupported" as const,text:zh?cn:en});
+  const reject = () => stop("请指定两个经济体、一个年份和一项指标。","Choose two economies, one year and one metric.");
+  if (/双边|中美贸易额|之间的贸易额|对.+的(?:出口|进口)额|\bbilateral\b|trade (?:volume )?between\b/.test(q))
+    return stop("只能比较两国各自对全球的指标，暂无双边贸易数据。","Only worldwide totals can be compared. Bilateral flows are unavailable.");
+  const names = new Map<string,string>();
+  for (const c of data.countries) {
+    for (const name of [c.name.zh,c.name.en,c.code,...(aliases[c.code]??[])]) {
+      if (name!=="IN") names.set(name.toLowerCase(),c.code);
+    }
+  }
+  const choices=[...names.keys()].sort((a,b)=>b.length-a.length).map(name=>{
+    const literal=name.replace(/[^\p{L}\d ]/gu,"\\$&");
+    return /^[a-z]/.test(name) ? "(?<![a-z])"+literal+"(?![a-z])" : literal;
+  });
+  const codes:string[]=[];
+  let rest=q.replace(new RegExp(choices.join("|"),"g"),name=>{
+    codes.push(names.get(name)!);
+    return "@";
+  }).replace(/\bthe @/g,"@").replace(/\s+/g," ").trim();
+  if (codes.length>2 || q.includes("@")) return reject();
+  if (codes.length===2 && /@\s*(?:对|向|从|exports? to|imports? from)/.test(rest))
+    return stop("暂不支持双边贸易查询。","Bilateral trade queries are unavailable.");
+  let a=prior?.a, b=prior?.b, year=prior?.year, kind=prior?.kind;
+  if (prior && /^(?:把@换成@|将@换成@|replace @ with @|change @ to @)$/.test(rest)) {
+    if (codes[0]===a) a=codes[1];
+    else if (codes[0]===b) b=codes[1];
+    else return reject();
+  } else if (prior && /^(?:交换(?:顺序|两国)?|对调|swap(?: countries| economies| order)?|reverse(?: order)?)$/.test(rest)) {
+    [a,b]=[b,a];
+  } else {
+    const pair=codes.length===2;
+    if (!pair && (!prior || codes.length)) return;
+    if (pair) {
+      [a,b]=codes;
+      year=undefined;
+      kind=undefined;
+      const joined=/@\s*(?:和|与|、|相比|对比|vs\.?|versus|and|with)\s*@/;
+      if (!joined.test(rest)) return reject();
+      rest=rest.replace(joined," ");
+    }
+    const dates=rest.match(/(?<!\d)\d{4}(?!\d)/g)??[];
+    if (dates.length>1) return reject();
+    if (dates.length) {
+      year=dates[0];
+      rest=rest.replace(/(?:\b(?:in|for) )?\d{4}年?/," ");
+    }
+    const metrics: [DerivedKind,RegExp][]=[
+      ["balance",/贸易差额|\btrade balances?\b/],
+      ["exportYoY",/出口(?:额)?同比(?:增长率|增速|增长)?|\b(?:year[- ]over[- ]year )?exports? (?:yoy|growth(?: rates?)?)\b/],
+      ["importYoY",/进口(?:额)?同比(?:增长率|增速|增长)?|\b(?:year[- ]over[- ]year )?imports? (?:yoy|growth(?: rates?)?)\b/],
+    ];
+    const found=metrics.find(([,re])=>re.test(rest));
+    if (found) {
+      kind=found[0];
+      rest=rest.replace(found[1]," ");
+    }
+    if (!pair && !dates.length && !found) return;
+    if (kind==="balance" && /百分点|percentage points/.test(q)) return reject();
+    rest=rest.replace(/\s+/g," ").trim()
+      .replace(/^(?:请问|请|帮我)?(?:比较一下|比较|对比|换成|改查|改成|那)?\s*的?\s*/,"")
+      .replace(/(?:相差多少(?:个百分点|美元)?|差多少(?:个百分点|美元)?|有何差异|有何区别|差异|呢)$/,"").trim()
+      .replace(/^(?:what (?:is|was) the difference (?:in|between)|compare|what about|how about|switch to|change to)\b/,"").trim()
+      .replace(/^(?:between|for|of)$/,"");
+    if (rest || (kind!=="balance" && /美元/.test(q))) return pair ? reject() : undefined;
+  }
+  if (!a || !b) return reject();
+  if (a===b) return stop("请选择两个不同的经济体。","Choose two different economies.");
+  if (year && !data.observations.some(r=>r.period===year))
+    return stop("年份超出已发布范围。","Year outside the published range.");
+  const context={pair:{a,b,year,kind}};
+  if (!year || !kind) return {status:"pairPrompt" as const,context,
+    text:!year ? (zh?"要比较哪一年？":"Which year should we compare?") :
+      (zh?"比较贸易差额、出口同比还是进口同比？":"Compare trade balances, export YoY or import YoY?")};
+  return {status:"pair" as const,context,a,b,year,kind};
+}
 
 // Keep the original single-observation grammar for countries, dates and unsupported qualifiers.
 export function lookupAnswer(input:string, data:LookupData, previous:Follow, locale:"zh"|"en", calculate:Calculator) {
   const raw = () => answer(input,data,previous,locale);
-  const q = clean(input.trim().replace(/^IN(?=\s+\d{4}\b)/,"India")).replace(/\s+/g," ");
+  const q = clean(input.trim().replace(/^IN(?=\s+(?:\d{4}\b|vs\b|and\b))/,"India")
+    .replace(/\b(vs\.?|and|with) IN\b/gi,(match,join)=>match.endsWith("IN") ? join+" India" : match)).replace(/\s+/g," ");
   if (!q || q.length>220 || /编造|虚构|伪造|\b(?:invent|fabricate|make up|fake)\b/.test(q)) return raw();
+  const pairText=q.replace(/(\d{4})\s+年/g,"$1年").replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,"");
+  const comparison = pairQuestion(pairText,data,previous.pair,locale==="zh");
+  if (comparison) return comparison;
   const balance = /(?:货物与服务)?贸易(?:差额|顺差|逆差)|顺差|逆差|\btrade (?:balance|surplus|deficit)\b/;
   const growth = /同比(?:增长率|增速|变化率|增长)?|增长率|\b(?:yoy|year[- ]over[- ]year)(?: growth(?: rate)?)?\b|\bgrowth(?: rate)?\b/;
   const isBalance = balance.test(q), isGrowth = growth.test(q);

@@ -3,7 +3,8 @@
 import { useInteractive } from "../providers/useInteractive";
 import {useTrade} from "@/components/providers/TradeProvider";
 import {Calculation, amount, insightUrl} from "@/components/analytics/TradeInsights";
-import {derivedLabels} from "@/lib/data/trade-derived";
+import {PairSources, PairSummary, pairUrl} from "@/components/analytics/PairInsights";
+import {compareTrade, derivedLabels} from "@/lib/data/trade-derived";
 import { useEffect, useRef, useState } from "react";
 import { lookupAnswer } from "@/lib/retrieval";
 import { formatMetricExact } from "@/lib/format-metric";
@@ -42,13 +43,15 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
   const result = reply ?? lookupAnswer(current,data,{},language,calculate);
   const observed = result.status === "observed";
   const derived = result.status==="derived" ? result.result : null;
-  const active = observed || !!derived;
+  const pair=result.status==="pair" ? compareTrade(calculate,result.a,result.b,result.year,result.kind) : null;
+  const pairContext=result.status==="pair" || result.status==="pairPrompt" ? result.context.pair : null;
+  const active = observed || !!derived || !!pairContext;
   const pending = result.status === "clarify" ? result.context : undefined;
   const needsDirection = pending && "analysis" in pending && pending.analysis==="growth";
   const run = (text: string) => {
     // Initial example does not count as an explicit question.
     const context = reply?.status === "observed"
-      ? { code: reply.country.code, period: reply.period, exports: !reply.imports, imports: reply.imports } : reply?.status==="derived" ? reply.context : pending;
+      ? { code: reply.country.code, period: reply.period, exports: !reply.imports, imports: reply.imports } : reply?.status==="derived" || reply?.status==="pair" || reply?.status==="pairPrompt" ? reply.context : pending;
     const next = lookupAnswer(text, data, context ?? {}, language,calculate);
     if (next.status==="derived") { setCode(next.context.code); setYear(next.context.period); }
     if (next.status === "observed") {
@@ -114,8 +117,21 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
           <button type="button" onClick={()=>run(zh ? "中国"+latest+"年出口同比" : "China export YoY in "+latest)}>{zh?"出口同比":"Export YoY"}</button>
           {[question("CN",latest), t.example].map(sample =>
             <button key={sample} type="button" onClick={() => run(sample)}>{sample === t.example ? sample : (zh ? `中国 ${latest} 年出口额` : `China’s ${latest} exports`)}</button>)}
+          <button type="button" onClick={()=>run(zh?"中国和美国"+latest+"年出口同比":"Compare China and US export growth in "+latest)}>{zh?"两国比较":"Compare economies"}</button>
         </div>
-        <div className="lookup-controls">
+        {pairContext ? <div className="lookup-controls pair-controls">
+          <span>{[pairContext.a,pairContext.b].map(c=>countries.find(v=>v.code===c)?.name[language]).join(" − ")}</span>
+          <button type="button" onClick={()=>run("swap")}>⇄ {zh?"交换":"Swap"}</button>
+          <select aria-label={t.year} value={pairContext.year??""} onChange={e=>run(e.target.value)}>
+            <option value="" disabled>{t.year}</option>
+            {years.slice().reverse().map(y=><option key={y}>{y}</option>)}
+          </select>
+          <div>{(["balance","exportYoY","importYoY"] as const).map(k=>
+            <button type="button" key={k} aria-pressed={k===pairContext.kind}
+              onClick={()=>run(k==="balance"?"trade balance":k==="exportYoY"?"export growth":"import growth")}>
+              {k==="balance"?(zh?"贸易差额":"Balance"):derivedLabels[k][language]}
+            </button>)}</div>
+        </div> : <div className="lookup-controls">
           <select aria-label={t.country} value={active ? code : pending?.code ?? ""}
             onChange={e => derived ? run("How about "+e.target.value) : pending ? run(countries.find(c=>c.code===e.target.value)!.name[language]) : select(e.target.value, year)}>
             <option disabled value="">{t.country}</option>
@@ -134,9 +150,13 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
             <option value="" disabled>{t.year}</option>
             {years.slice().reverse().map(y => <option key={y}>{y}</option>)}
           </select>
-        </div>
+        </div>}
         <div className="lookup-answer" role="status" aria-atomic="true">
-          {result.status==="derived" ? <>
+          {result.status==="pair" && pair ? <>
+            <p>{result.year} · {derivedLabels[result.kind][language]}</p>
+            <PairSummary result={pair}/>
+            <p>{zh?"比较各自对全球的指标，按未舍入数值计算。":"Worldwide figures compared before rounding."}</p>
+          </> : result.status==="derived" ? <>
             <p>{data.countries.find(c=>c.code===result.result.country)?.name[language]} · {result.result.year} · {derivedLabels[result.result.kind][language]}</p>
             <p className="lookup-value">{amount(result.result,language)}</p>
             <p>{result.result.status==="calculated" && <>{result.result.direction && derivedLabels[result.result.direction][language]+" · "}{derivedLabels.calculated[language]}</>}</p>
@@ -168,6 +188,12 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
               <p>{t.scope.replace("{range}",years[0] + "–" + latest)}</p>}
           </>}
         </div>
+        {result.status==="pair" && pair && <div className="lookup-foot">
+          <PairSources result={pair}/>
+          <a href={pairUrl(result.a,result.b,result.year,result.kind)} onClick={()=>dialog.current?.close()}>
+            {zh?"查看比较图":"Compare trends"} →
+          </a>
+        </div>}
         {derived && <div className="lookup-foot">
           {derived.status==="calculated" && <Calculation result={derived}/>}
           <a href={insightUrl(derived)} onClick={()=>dialog.current?.close()}>{zh?"查看趋势":"Explore trend"} →</a>

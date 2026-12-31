@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { formatMetricExact } from "@/lib/format-metric";
 import { pick } from "@/lib/i18n";
 import type { AnalyticsSnapshot } from "@/lib/data/analytics";
+import PairInsights, {pairKinds} from "./PairInsights";
 import TradeInsights from "./TradeInsights";
 import ExportChart from "./ExportChart";
 import CoverageMap from "./CoverageMap";
@@ -25,7 +26,13 @@ export default function AnalyticsView(props: TradeProps) {
 function TradeComparison({ snapshot, imports, params }: TradeProps & {params: URLSearchParams}) {
   const initial = snapshot.economies.find(e => e.code === params.get("country"))?.code ?? "CN";
   const [left, setLeft] = useState(initial);
-  const [right, setRight] = useState(initial === "US" ? "CN" : "US");
+  const partner=snapshot.economies.find(e=>e.code===params.get("compare") && e.code!==initial);
+  const [right, setRight] = useState(partner?.code ?? (initial === "US" ? "CN" : "US"));
+  const invalidPair=params.has("compare") && (!partner || params.get("country")!==initial ||
+    ["country","compare","year","metric","span","flow"].some(key=>params.getAll(key).length>1) ||
+    (params.has("metric") && !pairKinds.some(k=>k===params.get("metric"))));
+  const [pair,setPair]=useState(!!partner && !invalidPair);
+  const [kind,setKind]=useState(pairKinds.find(k=>k===params.get("metric"))??"balance");
   const [mode, setMode] = useState(params.get("flow") === "imports" ? "imports" : "exports");
   const active = mode === "imports" ? imports : snapshot;
   const { years, coverage, metric } = active;
@@ -47,10 +54,17 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
   const meta = dict.countryMetrics;
   const locale = language === "zh" ? "zh-CN" : "en-US";
   const [year, setYear] = useState(years.find(y => y === params.get("year")) ?? years.at(-1) ?? "");
-  const [span,setSpan] = useState(years.slice(-10).includes(year) ? "10" : "all");
+  const requested=params.get("span");
+  const [span,setSpan] = useState(requested && ["5","10","20","all"].includes(requested) &&
+    (requested==="all" || years.slice(-Number(requested)).includes(year)) ? requested :
+    years.slice(-10).includes(year) ? "10" : "all");
   const visible = span === "all" ? years : years.slice(-Number(span));
   const offset = years.length - visible.length;
   const selected = years.indexOf(year);
+  function chooseSpan(next: string) {
+    setSpan(next);
+    if (next !== "all" && !years.slice(-Number(next)).includes(year)) setYear(years.at(-1)!);
+  }
   function chooseYear(next: string) {
     if (!visible.includes(next)) setSpan("all");
     setYear(next);
@@ -73,13 +87,20 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
       </p>}
       {metric && <>
         <div className="trade-choices">
-          <SegmentedControl label={t.measure} value={mode} onChange={setMode} options={[
+          <SegmentedControl label={t.measure} value={mode} onChange={v=>{setMode(v);if(v==="both") setPair(false);}} options={[
             {value:"exports",label:t.outbound},{value:"imports",label:t.inbound},{value:"both",label:t.both}
           ]}/>
           {choose(left, v => { if (v === right) setRight(left); setLeft(v); },t.first)}
           {!dual && choose(right, v => { if (v === left) setLeft(right); setRight(v); },t.second)}
+          {!dual && <button className="pair-toggle" aria-pressed={pair} onClick={()=>setPair(!pair)}>
+            {pair ? (zh?"返回单国分析":"Single economy") : (zh?"比较差额与增速":"Compare balance & growth")}
+          </button>}
         </div>
-        <TradeInsights code={left} year={year} years={visible} initial={params.get("metric")} onYear={chooseYear} />
+        {invalidPair && !pair &&
+          <p role="status">{zh?"比较链接无效，请重新选择经济体和指标。":"Invalid comparison link. Select two economies and a metric."}</p>}
+        {pair && !dual ? <PairInsights a={left} b={right} kind={kind} setKind={setKind} year={year}
+          years={visible} setYear={chooseYear} span={span} setSpan={chooseSpan} flow={mode} swap={()=>{setLeft(right);setRight(left);}}/> :
+        <TradeInsights code={left} year={year} years={visible} initial={kind} onKind={setKind} onYear={chooseYear} />}
         <section className="analytics-trend" aria-labelledby="analytics-trend-title">
           <div className="analytics-trend-heading">
             <div>
@@ -90,10 +111,7 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
               <SegmentedControl label={zh ? "时间范围" : "Time range"} value={span}
                 options={["5","10","20","all"].map(value => ({value,label:value === "all" ?
                   (zh ? "全部" : "All") : value + (zh ? "年" : "Y")}))}
-                onChange={next => {
-                  setSpan(next);
-                  if (next !== "all" && !years.slice(-Number(next)).includes(year)) setYear(years.at(-1)!);
-                }} />
+                onChange={chooseSpan} />
               <select aria-label={t.selectYear} value={year} onChange={e => chooseYear(e.target.value)}
                 onKeyDown={e => {
                   if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowUp","ArrowDown"].includes(e.key)) return;

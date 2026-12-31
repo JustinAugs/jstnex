@@ -34,8 +34,8 @@ export function Calculation({result:r}:{result:Result}) {
   </details>;
 }
 
-export default function TradeInsights({code,year,years,initial,onYear}:{
-  code:string;year?:string;years?:string[];initial?:string|null;onYear?:(y:string)=>void;
+export default function TradeInsights({code,year,years,initial,onKind,onYear}:{
+  code:string;year?:string;years?:string[];initial?:string|null;onKind?:(k:DerivedKind)=>void;onYear?:(y:string)=>void;
 }) {
   const {data,calculate}=useTrade();
   const {language:l}=useLanguage();
@@ -68,7 +68,7 @@ export default function TradeInsights({code,year,years,initial,onYear}:{
     <div className="insight-tabs">
       {kinds.map(k=>{
         const r=calculate(code,period,k);
-        return <button type="button" key={k} aria-pressed={kind===k} onClick={()=>setKind(k)}>
+        return <button type="button" key={k} aria-pressed={kind===k} onClick={()=>{setKind(k);onKind?.(k);}}>
           <span>{k==="balance"?(zh?"贸易差额":"Balance"):labels[k][l]}
           {r.status==="calculated"&&r.direction?" · "+labels[r.direction][l]:""}</span>
           <strong>{amount(r,l)}</strong>

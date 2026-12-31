@@ -1,8 +1,10 @@
 "use client";
 
-import type { LookupPayload } from "@/lib/data/lookup";
-import { useMemo, useEffect, useRef, useState } from "react";
-import { answer, type LookupData } from "@/lib/retrieval";
+import {useTrade} from "@/components/providers/TradeProvider";
+import {Calculation, amount, insightUrl} from "@/components/analytics/TradeInsights";
+import {derivedLabels} from "@/lib/data/trade-derived";
+import { useEffect, useRef, useState } from "react";
+import { lookupAnswer } from "@/lib/retrieval";
 import { formatMetricExact } from "@/lib/format-metric";
 import { useLanguage } from "../providers/LanguageProvider";
 import { useMotion } from "./Passage";
@@ -13,11 +15,8 @@ function Lens() {
   </svg>;
 }
 
-export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; closeMenu: () => void}) {
-  const data = useMemo<LookupData>(() => ({
-    ...packed, observations: packed.series.flatMap(({fields,values}) =>
-      values.map((value,index) => ({...fields,period:packed.periods[index],value}))),
-  }), [packed]);
+export default function Lookup({closeMenu}: {closeMenu: () => void}) {
+  const {data,calculate}=useTrade();
   const {language, dict: {lookup: t}} = useLanguage();
   const {paused} = useMotion();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -25,9 +24,9 @@ export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; 
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [empty, setEmpty] = useState(false);
-  const [reply, setReply] = useState<ReturnType<typeof answer> | null>(null);
+  const [reply, setReply] = useState<ReturnType<typeof lookupAnswer> | null>(null);
   const [code, setCode] = useState("CN");
-  const years = packed.periods;
+  const years = data.periods;
   const latest = years.at(-1) ?? "";
   const [year, setYear] = useState(latest);
   const zh = language === "zh";
@@ -38,14 +37,18 @@ export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; 
     return zh ? name + period + (incoming ? "年货物与服务进口额" : "年货物与服务出口额") : (incoming ? "Imports" : "Exports") + " of goods and services from " + (countryCode === "US" ? "the " : "") + name + " in " + period;
   };
   const current = question(code, year);
-  const result = reply ?? answer(current, data);
+  const result = reply ?? lookupAnswer(current,data,{},language,calculate);
   const observed = result.status === "observed";
+  const derived = result.status==="derived" ? result.result : null;
+  const active = observed || !!derived;
   const pending = result.status === "clarify" ? result.context : undefined;
+  const needsDirection = pending && "analysis" in pending && pending.analysis==="growth";
   const run = (text: string) => {
     // Initial example does not count as an explicit question.
     const context = reply?.status === "observed"
-      ? { code: reply.country.code, period: reply.period, exports: !reply.imports, imports: reply.imports } : pending;
-    const next = answer(text, data, context, language);
+      ? { code: reply.country.code, period: reply.period, exports: !reply.imports, imports: reply.imports } : reply?.status==="derived" ? reply.context : pending;
+    const next = lookupAnswer(text, data, context ?? {}, language,calculate);
+    if (next.status==="derived") { setCode(next.context.code); setYear(next.context.period); }
     if (next.status === "observed") {
       setCode(next.country.code);
       setYear(next.period);
@@ -59,10 +62,10 @@ export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; 
     setCode(countryCode);
     setYear(period);
     setEmpty(false);
-    setReply(answer(question(countryCode, period, incoming), data));
+    setReply(lookupAnswer(question(countryCode,period,incoming),data,{},language,calculate));
     setQuery("");
   };
-  const prompt = result.status === "clarify" ? ({country:t.askCountry, year:t.askYear, metric:t.askMetric})[result.need] : "";
+  const prompt = result.status === "clarify" ? ({country:t.askCountry, year:t.askYear, metric:needsDirection ? (zh?"要查出口同比还是进口同比？":"Export YoY or import YoY?") : t.askMetric})[result.need] : "";
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (e.isComposing || e.repeat || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k") return;
@@ -100,17 +103,19 @@ export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; 
         <form onSubmit={e => { e.preventDefault(); run(query.trim()); }}>
           <Lens/>
           <input ref={input} aria-label={t.question} type="search" autoComplete="off" maxLength={220}
-            placeholder={observed && reply ? t.follow : t.placeholder} value={query} onChange={e => setQuery(e.target.value)}/>
+            placeholder={active && reply ? t.follow : t.placeholder} value={query} onChange={e => setQuery(e.target.value)}/>
           <button type="submit">{t.submit}</button>
         </form>
         <div className="lookup-examples">
           <span>{t.examples}</span>
+          <button type="button" onClick={()=>run(zh ? "中国"+latest+"年贸易差额" : "China trade balance in "+latest)}>{zh?"贸易差额":"Trade balance"}</button>
+          <button type="button" onClick={()=>run(zh ? "中国"+latest+"年出口同比" : "China export YoY in "+latest)}>{zh?"出口同比":"Export YoY"}</button>
           {[question("CN",latest), t.example].map(sample =>
             <button key={sample} type="button" onClick={() => run(sample)}>{sample === t.example ? sample : (zh ? `中国 ${latest} 年出口额` : `China’s ${latest} exports`)}</button>)}
         </div>
         <div className="lookup-controls">
-          <select aria-label={t.country} value={observed ? code : pending?.code ?? ""}
-            onChange={e => pending ? run(countries.find(c=>c.code===e.target.value)!.name[language]) : select(e.target.value, year)}>
+          <select aria-label={t.country} value={active ? code : pending?.code ?? ""}
+            onChange={e => derived ? run("How about "+e.target.value) : pending ? run(countries.find(c=>c.code===e.target.value)!.name[language]) : select(e.target.value, year)}>
             <option disabled value="">{t.country}</option>
             {countries.map(c => <option key={c.code} value={c.code}>{c.name[language]}</option>)}
           </select>
@@ -118,17 +123,22 @@ export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; 
             {[false,true].map(incoming => <button key={String(incoming)} type="button"
               aria-pressed={observed ? result.imports===incoming : !!(incoming ? pending?.imports : pending?.exports)}
               onClick={() => pending ? run(incoming ? "imports" : "exports") : select(code,year,incoming)}>
-              {zh ? (incoming ? "进口额" : "出口额") : (incoming ? "Imports" : "Exports")}
+              {needsDirection ? derivedLabels[incoming?"importYoY":"exportYoY"][language] :
+                zh ? (incoming ? "进口额" : "出口额") : (incoming ? "Imports" : "Exports")}
             </button>)}
           </div>
-          <select aria-label={t.year} value={observed ? year : pending?.period ?? ""}
-            onChange={e => pending ? run(e.target.value + (zh ? "年" : "")) : select(code, e.target.value)}>
+          <select aria-label={t.year} value={active ? year : pending?.period ?? ""}
+            onChange={e => derived ? run(e.target.value) : pending ? run(e.target.value + (zh ? "年" : "")) : select(code, e.target.value)}>
             <option value="" disabled>{t.year}</option>
             {years.slice().reverse().map(y => <option key={y}>{y}</option>)}
           </select>
         </div>
         <div className="lookup-answer" role="status" aria-atomic="true">
-          {observed ? <>
+          {result.status==="derived" ? <>
+            <p>{data.countries.find(c=>c.code===result.result.country)?.name[language]} · {result.result.year} · {derivedLabels[result.result.kind][language]}</p>
+            <p className="lookup-value">{amount(result.result,language)}</p>
+            <p>{result.result.status==="calculated" && <>{result.result.direction && derivedLabels[result.result.direction][language]+" · "}{derivedLabels.calculated[language]}</>}</p>
+          </> : observed ? <>
             <svg className="lookup-ship" viewBox="0 0 170 100" fill="none" aria-hidden="true">
               <path d="M0 77Q24 73 58 81T173 72M10 86Q42 81 71 89T175 81M60 96Q112 104 175 90" stroke="#a4ccec" strokeWidth="1.6"/>
               <g transform="translate(26 10)">
@@ -156,6 +166,10 @@ export default function Lookup({data: packed, closeMenu}: {data: LookupPayload; 
               <p>{t.scope.replace("{range}",years[0] + "–" + latest)}</p>}
           </>}
         </div>
+        {derived && <div className="lookup-foot">
+          {derived.status==="calculated" && <Calculation result={derived}/>}
+          <a href={insightUrl(derived)} onClick={()=>dialog.current?.close()}>{zh?"查看趋势":"Explore trend"} →</a>
+        </div>}
         {observed && <div className="lookup-foot">
           <details key={result.id}>
             <summary>{t.source}</summary>

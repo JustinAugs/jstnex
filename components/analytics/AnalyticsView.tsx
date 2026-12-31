@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { formatMetricExact } from "@/lib/format-metric";
 import { pick } from "@/lib/i18n";
 import type { AnalyticsSnapshot } from "@/lib/data/analytics";
+import TradeInsights from "./TradeInsights";
 import ExportChart from "./ExportChart";
 import CoverageMap from "./CoverageMap";
 
@@ -78,6 +79,7 @@ function TradeComparison({ snapshot, imports, params }: TradeProps & {params: UR
           {choose(left, v => { if (v === right) setRight(left); setLeft(v); },t.first)}
           {!dual && choose(right, v => { if (v === left) setLeft(right); setRight(v); },t.second)}
         </div>
+        <TradeInsights code={left} year={year} years={visible} initial={params.get("metric")} onYear={chooseYear} />
         <section className="analytics-trend" aria-labelledby="analytics-trend-title">
           <div className="analytics-trend-heading">
             <div>

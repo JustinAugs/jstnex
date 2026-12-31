@@ -11,7 +11,7 @@ export type LookupData = {
 
 
 const messages = {
-  unsupported: ["仅支持单一国家、单一年份的货物与服务进出口额（当年美元）或概念查找。", "Ask for one country's annual imports or exports of goods and services in current USD, or find a concept."],
+  unsupported: ["请查询单个经济体一年的进出口额、贸易差额、进出口同比，或查找概念。", "Ask for one economy’s annual exports, imports, balance or YoY change, or find a concept."],
   missing: ["该国家或年份没有已发布的观测值。", "No published observation for this country or year."],
   unverified: ["无法确认唯一且获准的记录和来源。", "Could not verify a unique approved record and source."],
   refused: ["不能编造数据或引用。", "Cannot invent data or citations."],
@@ -121,4 +121,47 @@ export function answer(input: string, data: LookupData, previous: QueryContext =
     citation: { publisher: s.publisher[lang], dataset: s.name[lang], url: s.datasetUrl,
       checkedAt: row.checkedAt, batchId: row.batchId, attribution: s.attribution[lang], license: s.licenseUrl },
   };
+}
+
+type DerivedKind = import("./data/trade-derived").DerivedKind;
+type Calculator = ReturnType<typeof import("./data/trade-derived").createTradeCalculator>;
+type Follow = QueryContext & { analysis?: DerivedKind | "growth" };
+
+// Keep the original single-observation grammar for countries, dates and unsupported qualifiers.
+export function lookupAnswer(input:string, data:LookupData, previous:Follow, locale:"zh"|"en", calculate:Calculator) {
+  const raw = () => answer(input,data,previous,locale);
+  const q = clean(input.trim().replace(/^IN(?=\s+\d{4}\b)/,"India")).replace(/\s+/g," ");
+  if (!q || q.length>220 || /编造|虚构|伪造|\b(?:invent|fabricate|make up|fake)\b/.test(q)) return raw();
+  const balance = /(?:货物与服务)?贸易(?:差额|顺差|逆差)|顺差|逆差|\btrade (?:balance|surplus|deficit)\b/;
+  const growth = /同比(?:增长率|增速|变化率|增长)?|增长率|\b(?:yoy|year[- ]over[- ]year)(?: growth(?: rate)?)?\b|\bgrowth(?: rate)?\b/;
+  const isBalance = balance.test(q), isGrowth = growth.test(q);
+  const direction = /进口|出口|\b(?:imports?|exports?)\b/.test(q);
+  const reject = () => ({status:"unsupported" as const,text:locale==="zh" ?
+    "请指定一个经济体和年份，查询贸易差额、出口同比或进口同比。" :
+    "Choose one economy and year for a trade balance, export YoY or import YoY."});
+  if (isBalance && (isGrowth || direction)) return reject();
+  const follow = /^(?:那|换成|改成|改查|换到|再看|what about |how about |and |switch to |change to )|呢$/.test(q);
+  const inherited = previous.analysis;
+  if (!isBalance && !isGrowth && (!inherited || (direction && inherited !== "growth"))) return raw();
+  let text = q.replace(/^改查/,"换成").replace(/^what is /,"what was ")
+    .replace(/^what was the /,"what was ").replace(/(\d{4}年)的/g,"$1");
+  if (isBalance) text = text.replace(balance,"出口额");
+  if (isGrowth) text = text.replace(growth,direction ? "" : "出口额").replace(/\s+/g," ").trim();
+  const metricOnly = !/\d/.test(q) && /^(?:进口|出口|贸易差额|贸易逆差|贸易顺差|同比|imports?|exports?|trade balance|yoy)/.test(q);
+  const ctx = {...previous,pending:!!previous.pending || follow || (metricOnly && !!previous.code)};
+  if (isGrowth) text=text.replace(/\s+(?:of|for)\s+(?=imports?|exports?)/," ").replace(/^(imports?|exports?) (?:of|for) /,"$1 ");
+  const parsed = parseTrade(text,data,ctx);
+  if (!parsed) return isBalance || isGrowth ? reject() : raw();
+  const kind: DerivedKind|"growth" = isBalance ? "balance" :
+    (isGrowth || inherited==="growth") ? (direction ? (parsed.imports ? "importYoY" : "exportYoY") : "growth") :
+    inherited!;
+  const {code,period}=parsed;
+  if (period && !data.observations.some(o=>o.period===period))
+    return {status:"missing" as const,text:locale==="zh"?"年份超出发布范围。":"Outside the published range."};
+  const context: Follow = {code,period,analysis:kind,pending:true};
+  if (!code || !period || kind==="growth") {
+    const need = !code ? "country" : !period ? "year" : "metric";
+    return {status:"clarify" as const,need,context,text:locale==="zh"?"请补充查询条件。":"Complete the query."};
+  }
+  return {status:"derived" as const,context:{code,period,analysis:kind},result:calculate(code,period,kind)};
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import TradeInsights from "@/components/analytics/TradeInsights";
 import CountryMetrics from "./CountryMetrics";
 import type { MetricSnapshot } from "@/lib/data/published-snapshot";
 import SourceField from "@/components/ui/SourceField";
@@ -97,6 +98,7 @@ export default function CountryDetail({ country, snapshot }: CountryDetailProps)
       <p className="mt-10 border-t border-line pt-6 text-caption text-mist">
         {dict.countryDetail.note}
       </p>
+      <TradeInsights code={country.code} />
       <CountryMetrics code={country.code} snapshot={snapshot} />
       <p className="interior-art-credit mt-6">{dict.atlas.credit}</p>
     </Section>

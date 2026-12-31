@@ -16,9 +16,15 @@ export function lookupData() {
       const rows = observations.filter(r => r.recordId === c.code && r.indicatorId === i.id);
       const byPeriod = new Map(rows.map(row => [row.period,row]));
       if (byPeriod.size !== periods.length || rows.length !== periods.length) throw new Error("Incomplete trade series");
-      const {recordId,indicatorId,sourceId,status,unit,priceBasis,scale,checkedAt,batchId} = rows[0];
+      const {recordId,countryIso3,indicatorId,sourceId,status,unit,currency,priceBasis,scale,
+        checkedAt,batchId,retrievedAt,upstreamDatasetUpdatedAt,sourcePublishedAt,sourceRevisedAt,providerObservationStatus} = rows[0];
+      const fields = {recordId,countryIso3,indicatorId,sourceId,status,unit,currency,priceBasis,scale,
+        checkedAt,batchId,retrievedAt,upstreamDatasetUpdatedAt,sourcePublishedAt,sourceRevisedAt,providerObservationStatus};
+      if (rows.some(row => Object.entries(fields).some(([k,v]) => row[k as keyof typeof fields] !== v))) {
+        throw new Error("Inconsistent trade metadata");
+      }
       return {
-        fields: {recordId,indicatorId,sourceId,status,unit,priceBasis,scale,checkedAt,batchId},
+        fields,
         values: periods.map(period => {
           const row = byPeriod.get(period);
           if (!row) throw new Error("Unexpected trade period");
@@ -26,8 +32,7 @@ export function lookupData() {
         }),
       };
     })),
-    indicators: indicators.map(({id,name,sourceId,providerIndicatorId}) => ({id,name,sourceId,providerIndicatorId})),
-    sources: sources.filter(s => s.admission === "approved").map(({id,publisher,name,admission,datasetUrl,licenseUrl,attribution}) =>
-      ({id,publisher,name,admission,datasetUrl,licenseUrl,attribution})),
+    indicators,
+    sources: sources.filter(s => s.admission === "approved"),
   };
 }

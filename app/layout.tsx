@@ -3,6 +3,8 @@ import "./globals.css";
 import "./editorial-ui.css";
 import "./passage.css";
 import "./lookup.css";
+import "./derived.css";
+import { TradeProvider } from "@/components/providers/TradeProvider";
 import { lookupData } from "@/lib/data/lookup";
 import Passage, { MotionProvider } from "@/components/layout/Passage";
 import Navbar from "@/components/layout/Navbar";
@@ -38,10 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* LanguageProvider 包住整个站点：Navbar、页面、Footer 都能拿到当前语言 */}
         <LanguageProvider>
           <MotionProvider>
-          <Navbar lookup={lookupData()} />
+          <TradeProvider packed={lookupData()}>
+          <Navbar />
           {/* flex-1 让主内容区撑开，把 Footer 顶到页面最底部 */}
           <main className="flex-1"><Passage />{children}</main>
           <Footer />
+          </TradeProvider>
           </MotionProvider>
         </LanguageProvider>
       </body>

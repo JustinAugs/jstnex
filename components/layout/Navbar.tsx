@@ -18,9 +18,9 @@ import LanguageSwitcher from "../ui/LanguageSwitcher";
 import { useLanguage } from "../providers/LanguageProvider";
 
 import Lookup from "./Lookup";
-import type { LookupPayload } from "@/lib/data/lookup";
 
-export default function Navbar({lookup}: {lookup: LookupPayload}) {
+
+export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname(); // 当前页面路径，例如 /global
   const [isMenuOpen, setIsMenuOpen] = useState(false); // false = 手机菜单关闭
@@ -85,7 +85,7 @@ export default function Navbar({lookup}: {lookup: LookupPayload}) {
           </ul>
 
           {/* 语言切换：桌面和手机都显示 */}
-          <Lookup data={lookup} closeMenu={() => setIsMenuOpen(false)} />
+          <Lookup closeMenu={() => setIsMenuOpen(false)} />
           <LanguageSwitcher />
           <MotionSwitch />
 

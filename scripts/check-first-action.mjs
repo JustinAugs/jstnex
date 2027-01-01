@@ -30,6 +30,26 @@ for (const engine of [chromium,webkit,firefox]) {
     await open.click();
     await modal.waitFor();
     assert.ok(await modal.locator("input[type=search]").evaluate(el=>el===document.activeElement));
+    // Reopen in the same task, before the queued native close event can fire.
+    for (let i=0; i<10; i++) {
+      await modal.locator("input[type=search]").fill("old query");
+      await modal.evaluate((el, shortcut)=>{
+        el.close();
+        if (shortcut) window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true}));
+        else document.querySelector(".lookup-open").click();
+      },i%2===0);
+      await page.waitForFunction(()=>{
+        const field=document.querySelector(".trade-lookup[open] input[type=search]");
+        return field && !field.value && field===document.activeElement;
+      });
+    }
+    for (let i=0; i<5; i++) {
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Control+k");
+      await modal.waitFor();
+      assert.ok(await modal.locator("input[type=search]").evaluate(el=>el===document.activeElement));
+    }
+    console.log(engine.name(),"15 immediate reopens passed");
     await page.keyboard.press("Escape");
     await modal.waitFor({state:"hidden"});
     await page.locator(".tide-switch").click();

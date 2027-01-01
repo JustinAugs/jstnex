@@ -20,7 +20,9 @@ function Lens() {
 export default function Lookup({closeMenu}: {closeMenu: () => void}) {
   const interactive = useInteractive();
   const {dict:{lookup:t}}=useLanguage();
-  const [opened,setOpened]=useState(false);
+  // The browser may dispatch close after a subsequent shortcut has reopened the dialog.
+  const sequence = useRef(0);
+  const [session, setSession] = useState<number | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -40,9 +42,10 @@ export default function Lookup({closeMenu}: {closeMenu: () => void}) {
       aria-keyshortcuts="Control+k Meta+k" title={t.title + " (⌘/Ctrl K)"} onClick={() => {
         closeMenu();
         trigger.current?.focus({preventScroll:true});
-        setOpened(true);
+        setSession(++sequence.current);
       }}><Lens/><span>{t.open}</span></button>
-    {opened && <LookupDialog onDismiss={()=>setOpened(false)}/>}
+    {session !== null && <LookupDialog key={session}
+      onDismiss={() => setSession(current => current === session ? null : current)}/>}
   </>;
 }
 
